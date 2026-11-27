@@ -98,6 +98,7 @@ where2go:
     add: 在§eXaero地图§f中§d分享坐标点§f后，插件自动识别，点击最右侧§a[+]§f即可添加
     forceadd: 强制添加坐标点
     addpos: 从输入坐标添加坐标点, 其中§edimension§f可以是§do§f（overworld，主世界）、§dn§f（the_nether，下界）或§de§f（the_end，末地）。§etitle§f和§ecolor§f（§d0-9§f或§da-f§f）可省略，名称或标题含空格时用§d"§f括起来
+    forceaddpos: 强制添加坐标点，不检查附近是否已有坐标点，参数同§eaddpos
     addhere: 将玩家当前位置添加为坐标点
     edit: 修改坐标点，§dname§f/§dtitle§f/§dcolor§f分别修改名称/标题/颜色（§d0-9§f或§da-f§f），§dpos <x> <y> <z> [dimension]§f修改坐标
     remove: 移除坐标点，鼠标悬浮在坐标点前的§e'@'§f上即可显示§e坐标点ID§f

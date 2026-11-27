@@ -55,10 +55,10 @@ class Proxy:
         builder.arg("waypoint_name", QuotableText)
         builder.arg("waypoint_title", QuotableText)
         builder.arg("waypoint_color", Text)
-        builder.command(f"{prefix} addpos", lambda source, context: source.reply(help_msg("addpos", prefix)))
-        builder.command(f"{prefix} addpos <pos_x> <pos_y> <pos_z> <dimension> <waypoint_name>", lambda source, context: self.add(source, context, from_pos = True))
-        builder.command(f"{prefix} addpos <pos_x> <pos_y> <pos_z> <dimension> <waypoint_name> <waypoint_title>", lambda source, context: self.add(source, context, from_pos = True))
-        builder.command(f"{prefix} addpos <pos_x> <pos_y> <pos_z> <dimension> <waypoint_name> <waypoint_title> <waypoint_color>", lambda source, context: self.add(source, context, from_pos = True))
+        for literal, force in (("addpos", False), ("forceaddpos", True)):
+            builder.command(f"{prefix} {literal}", lambda source, context, literal=literal: source.reply(help_msg(literal, prefix)))
+            for args in ("<waypoint_name>", "<waypoint_name> <waypoint_title>", "<waypoint_name> <waypoint_title> <waypoint_color>"):
+                builder.command(f"{prefix} {literal} <pos_x> <pos_y> <pos_z> <dimension> {args}", lambda source, context, force=force: self.add(source, context, force=force, from_pos=True))
         builder.command(f"{prefix} addhere", lambda source, context: source.reply(help_msg("addhere", prefix)))
         builder.command(f"{prefix} addhere <name>", lambda source, context: self.add(source, context, from_here = True))
         builder.arg("id", Text) # wp remove
