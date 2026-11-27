@@ -37,9 +37,13 @@ class WaypointManager:
         data = deepcopy(self.data)
         for i in data:
             i["waypoint"] = i["waypoint"].to_dict()
-        with open(self.file, "w") as file:
+        # Write to a temp file and replace, so a crash mid-write cannot truncate data.json
+        temp_file = self.file + ".tmp"
+        with open(temp_file, "w") as file:
             file.write(json.dumps(data, indent="    "))
-            file.close()
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temp_file, self.file)
     
 
     def _gen_id(self) -> str:
