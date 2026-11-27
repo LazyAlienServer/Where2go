@@ -45,7 +45,13 @@ where2go:
         unavailable_link: §c该坐标点的关联已不可用，已解除连接§f
     edit:
       success: 坐标点§a修改成功§f §eID§7:§f{id}
-      previous: "§7修改前 "
+      change: "§e{field} §7{old}§f → §a{new}"
+      field:
+        name: 名称
+        title: 标题
+        color: 颜色
+        dimension: 维度
+        pos: 坐标
       fail:
         waypoint_notexist: §4无效的坐标点ID§f
         waypoint_exist: §c已存在坐标相同的坐标点§f

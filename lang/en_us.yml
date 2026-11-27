@@ -45,7 +45,13 @@ where2go:
         unavailable_link: §cThe linked waypoint is unavailable, unlinked successfully§f
     edit:
       success: "§aSuccessfully edited§f waypoint §eID§7:§f{id}"
-      previous: "§7Before "
+      change: "§e{field} §7{old}§f → §a{new}"
+      field:
+        name: Name
+        title: Title
+        color: Color
+        dimension: Dimension
+        pos: Position
       fail:
         waypoint_notexist: §4Invalid waypoint ID§f
         waypoint_exist: §cA waypoint already existed here!§f

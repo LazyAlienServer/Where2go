@@ -12,6 +12,14 @@ from where2go.config import CONFIG
 import re
 
 
+def _format_edit_value(field: str, value) -> str:
+    if field == "color":
+        return f"§{value}{value}"
+    if field == "pos":
+        return ", ".join(map(str, value))
+    return value
+
+
 class Proxy:
 
     def __init__(self, server: PluginServerInterface) -> None:
@@ -165,7 +173,10 @@ class Proxy:
                 source.reply(RTextWaypointSimple(result.data, self.waypoint_manager.get_linked_waypoint_data(result.data)))
             case EditStatus.OK:
                 source.reply(rtr("command.edit.success", id=result.data["id"]))
-                source.reply(RTextList(rtr("command.edit.previous"), RTextWaypoint(result.previous, linked_waypoint_parameter=False, has_xaero_button=False)))
+                previous, current = result.previous.to_dict(), result.data["waypoint"].to_dict()
+                for field in ("name", "title", "color", "dimension", "pos"):
+                    if previous[field] != current[field]:
+                        source.reply(rtr("command.edit.change", field=rtr(f"command.edit.field.{field}"), old=_format_edit_value(field, previous[field]), new=_format_edit_value(field, current[field])))
                 source.reply(RTextWaypointSimple(result.data, self.waypoint_manager.get_linked_waypoint_data(result.data)))
             
     
