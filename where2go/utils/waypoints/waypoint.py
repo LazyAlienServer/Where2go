@@ -67,6 +67,11 @@ color : int | str
         }
 
 
+    def replace(self, **changes) -> "Waypoint":
+        '''Return a copy with the given WaypointDict fields replaced'''
+        return Waypoint(**{**self.to_dict(), **changes})
+
+
     def transform_xaero_waypoint(content: str):
         # xaero-waypoint:NAME:TITLE:X:Y:Z:COLOR:false:0:DIMENSION
         result = re.fullmatch("xaero-waypoint:(.+):(.+):(-?[0-9]+):(-?[0-9]+):(-?[0-9]+):([0-9]{0,2}):.+:Internal-(.+?)(?:-waypoints)?", content)
@@ -94,3 +99,14 @@ def parse_dimension(text: str) -> Optional[str]:
         if dim == text or "minecraft:" + dim == text:
             return dim
     return None
+
+
+def is_valid_label(text: str) -> bool:
+    '''Whether text can be a waypoint name or title: non-empty, without the ':' that separates Xaero waypoint fields'''
+    return bool(text) and ":" not in text
+
+
+def parse_color(text: str) -> Optional[str]:
+    '''Parse a single formatting code 0-9 or a-f (case-insensitive), None if invalid'''
+    color = text.lower()
+    return color if len(color) == 1 and color in FORMATTING_CODES else None

@@ -11,6 +11,7 @@ help_dict = {
     "forceadd": "<waypoint>",
     "addpos": "<pos_x> <pos_y> <pos_z> <dimension> <name>",
     "addhere": "<name>",
+    "edit": "<id> <name|title|color|pos> <value>",
     "remove": "<id>",
     "link": "<id1> <id2>",
     "unlink": "<id>",

@@ -45,6 +45,16 @@ where2go:
         waypoint_notexist: §4无效的坐标点ID§f
         waypoint_notlinked: §c该坐标点没有关联§f
         unavailable_link: §c该坐标点的关联已不可用，已解除连接§f
+    edit:
+      success: 坐标点§a修改成功§f §eID§7:§f{id}
+      previous: "§7修改前 "
+      fail:
+        waypoint_notexist: §4无效的坐标点ID§f
+        waypoint_exist: §c已存在坐标相同的坐标点§f
+        unchanged: §7坐标点没有变化§f
+        invalid_label: "§c名称和标题不能为空，且不能包含':'§f"
+        invalid_color: §c颜色应为0-9或a-f中的一个字符§f
+        dimension_invalid: §c错误的维度§f
     search:
       nodata: §c没有找到有关'{name}'的坐标点
       title: 找到有关§b'{name}'§f的§b{count}§f个§e坐标点§f：
@@ -83,6 +93,7 @@ where2go:
     forceadd: 强制添加坐标点
     addpos: 从输入坐标添加坐标点, 其中§edimension§f可以是§do§f（overworld，主世界）、§dn§f（the_nether，下界）或§de§f（the_end，末地）
     addhere: 将玩家当前位置添加为坐标点
+    edit: 修改坐标点，§dname§f/§dtitle§f/§dcolor§f分别修改名称/标题/颜色（§d0-9§f或§da-f§f），§dpos <x> <y> <z> [dimension]§f修改坐标
     remove: 移除坐标点，鼠标悬浮在坐标点前的§e'@'§f上即可显示§e坐标点ID§f
     link: 建立两个坐标点之间的§b连接§f，方便在查看坐标点信息时跳转
     unlink: 解除两个坐标点之间的§b连接§f

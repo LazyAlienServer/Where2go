@@ -7,6 +7,8 @@ class WaypointData(TypedDict):
     creator: str
     waypoint: Waypoint
     link: Optional[str]
+    editor: Optional[str]
+    edit_time: Optional[str]
 
 
 ClickEventStyleValue = Literal["old", "new"]

@@ -1,6 +1,7 @@
 from .waypoint import Waypoint
 from mcdreforged.api.all import PluginServerInterface
-from typing import List, Union, Tuple, Optional, Literal, Dict
+from typing import List, Union, Tuple, Optional, Literal, Dict, NamedTuple
+from enum import Enum
 import time, datetime, difflib, os, json, threading, functools, secrets, string
 from copy import deepcopy
 from where2go.utils.waypoints.types import WaypointData
@@ -13,6 +14,19 @@ def _synchronized(func):
         with self.lock:
             return func(self, *args, **kwargs)
     return wrapper
+
+
+class EditStatus(Enum):
+    OK = "ok"
+    NOT_FOUND = "not_found"
+    DUPLICATE = "duplicate"
+    UNCHANGED = "unchanged"
+
+
+class EditResult(NamedTuple):
+    status: EditStatus
+    data: Optional[WaypointData] = None # The edited waypoint, or the conflicting one if DUPLICATE
+    previous: Optional[Waypoint] = None
 
 
 class WaypointManager:
@@ -135,6 +149,28 @@ class WaypointManager:
             self._save_data()
         return (self.data[index], self.data[linked_index])
     
+
+    @_synchronized
+    def edit(self, id: str, editor: str, **changes) -> EditResult:
+        '''Replace WaypointDict fields of a waypoint and record the editor'''
+        data = self.search_id(id)
+        if not data:
+            return EditResult(EditStatus.NOT_FOUND)
+        previous = data["waypoint"]
+        waypoint = previous.replace(**changes)
+        if waypoint.to_dict() == previous.to_dict():
+            return EditResult(EditStatus.UNCHANGED, data, previous)
+        if (waypoint.pos, waypoint.dimension) != (previous.pos, previous.dimension):
+            for other in self.data:
+                if other is not data and other["waypoint"].dimension == waypoint.dimension and other["waypoint"].pos == waypoint.pos:
+                    return EditResult(EditStatus.DUPLICATE, other, previous)
+        data["waypoint"] = waypoint
+        data["editor"] = editor
+        data["edit_time"] = datetime.datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
+        if self.save_everytime:
+            self._save_data()
+        return EditResult(EditStatus.OK, data, previous)
+
 
     @_synchronized
     def save(self):

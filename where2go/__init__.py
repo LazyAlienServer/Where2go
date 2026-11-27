@@ -1,6 +1,6 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
-from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple
-from where2go.utils.waypoints.waypoint import parse_dimension
+from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple, EditStatus
+from where2go.utils.waypoints.waypoint import parse_dimension, parse_color, is_valid_label
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.api import PlayerAPI
@@ -52,6 +52,16 @@ class Proxy:
         builder.command(f"{prefix} unlink <id>", self.unlink)
         builder.command(f"{prefix} info", lambda source, context: source.reply(help_msg("info", prefix)))
         builder.command(f"{prefix} info <id>", self.info)
+        builder.arg("new_name", GreedyText) # wp edit
+        builder.arg("new_title", Text)
+        builder.arg("new_color", Text)
+        builder.command(f"{prefix} edit", lambda source, context: source.reply(help_msg("edit", prefix)))
+        builder.command(f"{prefix} edit <id>", self.info)
+        builder.command(f"{prefix} edit <id> name <new_name>", lambda source, context: self.edit(source, context, name=context["new_name"]))
+        builder.command(f"{prefix} edit <id> title <new_title>", lambda source, context: self.edit(source, context, title=context["new_title"]))
+        builder.command(f"{prefix} edit <id> color <new_color>", lambda source, context: self.edit(source, context, color=context["new_color"]))
+        builder.command(f"{prefix} edit <id> pos <pos_x> <pos_y> <pos_z>", lambda source, context: self.edit(source, context, pos=(context["pos_x"], context["pos_y"], context["pos_z"])))
+        builder.command(f"{prefix} edit <id> pos <pos_x> <pos_y> <pos_z> <dimension>", lambda source, context: self.edit(source, context, pos=(context["pos_x"], context["pos_y"], context["pos_z"]), dimension=context["dimension"]))
         builder.arg("page", Text) # wp list
         builder.command(f"{prefix} list", self.list)
         builder.command(f"{prefix} list <page>", self.list)
@@ -120,6 +130,38 @@ class Proxy:
             data = self.waypoint_manager.add(creater, waypoint)
         source.reply(rtr("command.add.success", id=data["id"]))
         source.reply(RTextWaypointSimple(data)) # A new waypoint won't have a link yet
+
+
+    def edit(self, source: CommandSource, context: CommandContext, **changes):
+        if "dimension" in changes:
+            dimension = parse_dimension(changes["dimension"])
+            if dimension is None:
+                source.reply(rtr("command.edit.fail.dimension_invalid"))
+                return
+            changes["dimension"] = dimension
+        if any(not is_valid_label(changes[field]) for field in ("name", "title") if field in changes):
+            source.reply(rtr("command.edit.fail.invalid_label"))
+            return
+        if "color" in changes:
+            color = parse_color(changes["color"])
+            if color is None:
+                source.reply(rtr("command.edit.fail.invalid_color"))
+                return
+            changes["color"] = color
+        editor = source.player if source.is_player else "[Server]"
+        result = self.waypoint_manager.edit(context["id"], editor, **changes)
+        match result.status:
+            case EditStatus.NOT_FOUND:
+                source.reply(rtr("command.edit.fail.waypoint_notexist"))
+            case EditStatus.UNCHANGED:
+                source.reply(rtr("command.edit.fail.unchanged"))
+            case EditStatus.DUPLICATE:
+                source.reply(rtr("command.edit.fail.waypoint_exist"))
+                source.reply(RTextWaypointSimple(result.data, self.waypoint_manager.get_linked_waypoint_data(result.data)))
+            case EditStatus.OK:
+                source.reply(rtr("command.edit.success", id=result.data["id"]))
+                source.reply(RTextList(rtr("command.edit.previous"), RTextWaypoint(result.previous, linked_waypoint_parameter=False, has_xaero_button=False)))
+                source.reply(RTextWaypointSimple(result.data, self.waypoint_manager.get_linked_waypoint_data(result.data)))
             
     
     def remove(self, source: CommandSource, context: CommandContext):

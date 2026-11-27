@@ -45,6 +45,16 @@ where2go:
         waypoint_notexist: §4Invalid waypoint ID§f
         waypoint_notlinked: §cThis waypoint is not linked§f
         unavailable_link: §cThe linked waypoint is unavailable, unlinked successfully§f
+    edit:
+      success: "§aSuccessfully edited§f waypoint §eID§7:§f{id}"
+      previous: "§7Before "
+      fail:
+        waypoint_notexist: §4Invalid waypoint ID§f
+        waypoint_exist: §cA waypoint already existed here!§f
+        unchanged: §7Nothing changed§f
+        invalid_label: "§cName and title must not be empty or contain ':'§f"
+        invalid_color: §cColor should be a single character of 0-9 or a-f§f
+        dimension_invalid: §cInvalid dimension§f
     search:
       nodata: §cCannot find any waypoints for '{name}'
       title: "Found §b{count} §ewaypoint(s) §ffor §b'{name}'§f:"
@@ -70,6 +80,7 @@ where2go:
     forceadd: Forcibly add a waypoint
     addpos: Add waypoint from the input coordinates, where §edimension§f can be §do§f(overworld), §dn§f(the_nether) or §de§f(the_end)
     addhere: Add your current location as a waypoint.
+    edit: Edit a waypoint, use §dname§f/§dtitle§f/§dcolor§f to change its name/title/color (§d0-9§f or §da-f§f), or §dpos <x> <y> <z> [dimension]§f to move it
     remove: Remove the Waypoint, hover your cursor on §e'@'§f to show §ethe waypoint ID§f
     link: Establish a §bconnection§f between two waypoints to easily jump between them when viewing waypoint information
     unlink: Break the §bconnection§f between two waypoints
