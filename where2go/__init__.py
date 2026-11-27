@@ -1,4 +1,4 @@
-from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, Integer, RText, RTextList, RAction, RColor, event_listener
+from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData
@@ -27,7 +27,7 @@ class Proxy:
         builder.command(f"{prefix} help", self.help_msg)
         for key in help_dict.keys():
             builder.command(f"{prefix} {key}", lambda source, context: source.reply(help_msg(prefix, key)))
-        builder.arg("waypoint", Text) # wp add
+        builder.arg("waypoint", GreedyText) # wp add
         builder.command(f"{prefix} add", lambda source, context: source.reply(help_msg("add", prefix)))
         builder.command(f"{prefix} add <waypoint>", self.add)
         builder.command(f"{prefix} forceadd", lambda source, context: source.reply(help_msg("forceadd", prefix)))
