@@ -23,7 +23,7 @@
 
 `!!wp addpos <x> <y> <z> <dimension> <name>` 
 
-添加名为 `name`，坐标为 `(x, y, z)`，位于 `dimension` 维度的坐标点。对于原版维度，`dimension` 可以为 `overworld` `the_nether` `the_end` 或分别简写为 `o` `n` `e`
+添加名为 `name`，坐标为 `(x, y, z)`，位于 `dimension` 维度的坐标点。对于原版维度，`dimension` 可以为 `overworld` `the_nether` `the_end` 或分别简写为 `o` `n` `e`。其他维度见 [dimension.json](#dimensionjson)
 
 `!!wp addhere <name>` 将玩家当前位置添加为名为 `name` 的坐标点
 
@@ -105,6 +105,41 @@
 ### player_api
 
 获取玩家位置等指令、识别指令回显相关。一般服务端无需更改。
+
+### dimension.json
+
+维度配置单独存放在 `config/where2go/dimension.json`，首次加载插件时自动生成，内置主世界、下界和末地。
+
+插件支持自定义维度配置，例如：
+
+```jsonc
+"7": {
+    "prefix": "twilightforest:",
+    "dimension": "twilight_forest",
+    "alias": ["tf"],
+    "color": {"title": "dark_aqua", "pos": "#55FFFF"},
+    "translation": {"zh_cn": "暮色森林", "en_us": "Twilight Forest"}
+}
+```
+
+其中，键为维度的整数 id。原版维度为 `0` 主世界、`-1` 下界、`1` 末地。其中 `prefix` 通常为模组ID等标识，`dimension` 为维度名，`prefix+dimension` 即为完整维度名。
+
+**prefix** `str`
+- 维度的命名空间前缀，默认为 `minecraft:`
+
+**dimension** `str`
+- 维度名，坐标点按这个名字保存。不能为空，也不能与其他维度重复
+
+**alias** `list`
+- 维度别名。`addpos`、`edit` 的 `dimension` 参数可以使用别名、维度名，或带前缀的维度名
+
+**color** `dict`
+- `title` 为维度名的颜色，`pos` 为坐标的颜色。可以是 Minecraft 颜色名（如 `dark_green`），或 `#RRGGBB`
+
+**translation** `dict`
+- 各语言下显示的维度名，如 `zh_cn`、`en_us`
+
+文件格式有误时，插件会加载失败，请按控制台报错修改。插件不会覆盖这个文件。
 
 ### 
 
