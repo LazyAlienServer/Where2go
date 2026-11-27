@@ -60,6 +60,7 @@ where2go:
       title: "Found §b{count} §ewaypoint(s) §ffor §b'{name}'§f:"
     info:
       nodata: §cInvalid Waypoint ID
+      edited: §e{editor} §fedited at §b{edit_time}
       show: |
         §eID§7: §f{id}
         §e{creator} §fcreated at §b{create_time}

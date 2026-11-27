@@ -262,6 +262,8 @@ class Proxy:
             source.reply(rtr("command.info.nodata"))
             return
         source.reply(rtr("command.info.show", id=waypoint["id"], creator=waypoint["creator"], create_time=waypoint["create_time"], **waypoint["waypoint"].to_dict()))
+        if waypoint.get("editor"):
+            source.reply(rtr("command.info.edited", editor=waypoint["editor"], edit_time=waypoint["edit_time"]))
     
 
     @new_thread(f"{PLUGIN_ID}-player_pos")

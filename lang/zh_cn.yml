@@ -60,6 +60,7 @@ where2go:
       title: 找到有关§b'{name}'§f的§b{count}§f个§e坐标点§f：
     info:
       nodata: §c无效的坐标点ID
+      edited: §e{editor} §f修改于 §b{edit_time}
       show: |
         §eID§7:§f{id}
         §e{creator} §f创建于 §b{create_time}
