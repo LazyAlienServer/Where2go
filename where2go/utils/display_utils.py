@@ -9,7 +9,7 @@ def rtr(key, *args, **kwargs):
 help_dict = {
     "add": "<waypoint>",
     "forceadd": "<waypoint>",
-    "addpos": "<pos_x> <pos_y> <pos_z> <dimension> <name>",
+    "addpos": "<pos_x> <pos_y> <pos_z> <dimension> <name> [title] [color]",
     "addhere": "<name>",
     "edit": "<id> <name|title|color|pos> <value>",
     "remove": "<id>",

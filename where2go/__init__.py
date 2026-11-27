@@ -1,4 +1,4 @@
-from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
+from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple, EditStatus
 from where2go.utils.waypoints.rtext_utils import RTextEditButton
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
@@ -52,8 +52,13 @@ class Proxy:
         builder.arg('pos_z', Integer)
         builder.arg('dimension', Text)
         builder.arg('name', Text)
+        builder.arg("waypoint_name", QuotableText)
+        builder.arg("waypoint_title", QuotableText)
+        builder.arg("waypoint_color", Text)
         builder.command(f"{prefix} addpos", lambda source, context: source.reply(help_msg("addpos", prefix)))
-        builder.command(f"{prefix} addpos <pos_x> <pos_y> <pos_z> <dimension> <name>", lambda source, context: self.add(source, context, from_pos = True))
+        builder.command(f"{prefix} addpos <pos_x> <pos_y> <pos_z> <dimension> <waypoint_name>", lambda source, context: self.add(source, context, from_pos = True))
+        builder.command(f"{prefix} addpos <pos_x> <pos_y> <pos_z> <dimension> <waypoint_name> <waypoint_title>", lambda source, context: self.add(source, context, from_pos = True))
+        builder.command(f"{prefix} addpos <pos_x> <pos_y> <pos_z> <dimension> <waypoint_name> <waypoint_title> <waypoint_color>", lambda source, context: self.add(source, context, from_pos = True))
         builder.command(f"{prefix} addhere", lambda source, context: source.reply(help_msg("addhere", prefix)))
         builder.command(f"{prefix} addhere <name>", lambda source, context: self.add(source, context, from_here = True))
         builder.arg("id", Text) # wp remove
@@ -111,7 +116,17 @@ class Proxy:
             if dimension is None:
                 source.reply(rtr("command.add.fail.dimension_invalid"))
                 return
-            waypoint = Waypoint((context["pos_x"], context["pos_y"], context["pos_z"]), dimension, context["name"])
+            name, title = context["waypoint_name"], context.get("waypoint_title")
+            if not is_valid_label(name) or (title is not None and not is_valid_label(title)):
+                source.reply(rtr("command.add.fail.invalid_label"))
+                return
+            color = None
+            if "waypoint_color" in context:
+                color = parse_color(context["waypoint_color"])
+                if color is None:
+                    source.reply(rtr("command.add.fail.invalid_color"))
+                    return
+            waypoint = Waypoint((context["pos_x"], context["pos_y"], context["pos_z"]), dimension, name, title, color)
         elif from_here:
             if not source.is_player:
                 source.reply(rtr("command.add.fail.player_only"))
