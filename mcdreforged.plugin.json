@@ -11,7 +11,7 @@
 	],
 	"link": "https://github.com/LazyAlienServer/Where2go",
 	"dependencies": {
-		"mcdreforged": ">=2.6.0",
+		"mcdreforged": ">=2.8.0",
 		"minecraft_data_api": "*"
 	},
 	"resources": [

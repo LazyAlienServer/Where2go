@@ -7,6 +7,10 @@
 
 - `Python >= 3.10`
 
+**MCDR**
+
+- `MCDReforged >= 2.8.0`
+
 **MCDR 插件**
 
 - [MinecraftDataAPI](https://github.com/Fallen-Breath/MinecraftDataAPI)
