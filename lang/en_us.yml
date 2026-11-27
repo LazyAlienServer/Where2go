@@ -28,6 +28,7 @@ where2go:
         forceadd: §7§nForce add?
         dimension_invalid: §cInvalid dimension§f
         player_only: §cThis command can only be executed by a player.§f
+        player_pos_unavailable: §cFailed to get your position§f
     remove:
       success: Waypoint §cremoved!
       fail: §4Invalid waypoint

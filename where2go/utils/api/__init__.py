@@ -1,6 +1,6 @@
 from mcdreforged.api.all import Info, ServerInterface
 from threading import Event
-from typing import TypedDict, List, Union, Tuple
+from typing import TypedDict, List, Union, Tuple, Optional
 import re
 from where2go.config import PLAYER_API_CONFIG
 from minecraft_data_api import get_player_coordinate, get_player_dimension, get_server_player_list
@@ -23,9 +23,12 @@ class PlayerAPI:
         self.player_list: dict = {}
         self.config = config
 
-    def get_player_pos(self, player: str, timeout: int = 5) -> PlayerPos:
-        pos = get_player_coordinate(player)
-        dimension = get_player_dimension(player)
+    def get_player_pos(self, player: str, timeout: int = 5) -> Optional[PlayerPos]:
+        try:
+            pos = get_player_coordinate(player)
+            dimension = get_player_dimension(player)
+        except ValueError: # MinecraftDataAPI raises when the query fails, e.g. the player left
+            return None
         if dimension in DIM.keys():
             dimension = DIM[dimension]
         return {

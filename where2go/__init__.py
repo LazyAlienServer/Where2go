@@ -100,6 +100,9 @@ class Proxy:
                 source.reply(rtr("command.add.fail.player_only"))
                 return
             player_pos = self.api.get_player_pos(source.player)
+            if not player_pos:
+                source.reply(rtr("command.add.fail.player_pos_unavailable"))
+                return
             waypoint = Waypoint(player_pos["pos"], player_pos["dimension"], context["name"])
         else:
             waypoint : Waypoint = Waypoint.transform_xaero_waypoint(context["waypoint"])
@@ -235,6 +238,7 @@ class Proxy:
             return
         player_pos = self.api.get_player_pos(player)
         if not player_pos:
+            server.say(rtr("command.player_pos.nodata"))
             return
         waypoint = Waypoint(player_pos["pos"], player_pos["dimension"], player)
         

@@ -28,6 +28,7 @@ where2go:
         forceadd: §7§n仍要添加
         dimension_invalid: §c错误的维度§f
         player_only: §c此指令只能由玩家执行§f
+        player_pos_unavailable: §c无法获取玩家位置§f
     remove: 
       success: 坐标点§c已移除
       fail: §4无效的坐标点
