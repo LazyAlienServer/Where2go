@@ -193,14 +193,18 @@ class WaypointManager:
         return filtered_datas
 
 
+    def _snapshot(self) -> List[Tuple[WaypointData, Waypoint]]:
+        '''Pairs each record with its waypoint read once, since edit() may replace a record's waypoint concurrently'''
+        return [(data, data["waypoint"]) for data in self.data]
+
 
     def search_name(self, content: str) -> List[WaypointData]:
-        targets = [data for data in self.data if self.is_string_similar(data["waypoint"].name, content) or content in data["waypoint"].name]
+        targets = [data for data, waypoint in self._snapshot() if self.is_string_similar(waypoint.name, content) or content in waypoint.name]
         return self.filter_linked_waypoints(targets)
     
 
     def search_distance(self, pos: tuple, dimension, distance: int) -> List[WaypointData]:
-        targets = [data for data in self.data if data["waypoint"].dimension == dimension and data["waypoint"].is_close_to(pos, distance)]
+        targets = [data for data, waypoint in self._snapshot() if waypoint.dimension == dimension and waypoint.is_close_to(pos, distance)]
         return self.filter_linked_waypoints(targets)
     
 
@@ -220,12 +224,11 @@ class WaypointManager:
     
 
     def search_closest(self, pos: tuple, dimension, max_distance: int = None) -> Union[None, Tuple[WaypointData, int]]:
-        targets = [data for data in self.data if data["waypoint"].dimension == dimension]
-        distance = [i["waypoint"].distance(pos) for i in targets]
-        if not distance:
+        targets = [(data, waypoint.distance(pos)) for data, waypoint in self._snapshot() if waypoint.dimension == dimension]
+        if not targets:
             return
-        min_distance = min(distance)
-        return (targets[distance.index(min_distance)], min_distance) if max_distance is None or min_distance <= max_distance else None
+        closest, min_distance = min(targets, key=lambda target: target[1])
+        return (closest, min_distance) if max_distance is None or min_distance <= max_distance else None
     
     
     def search_portal_candidates(self) -> Dict[str, List[WaypointData]]:
