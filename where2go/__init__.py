@@ -2,7 +2,7 @@ from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, Play
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple, EditStatus
 from where2go.utils.waypoints.rtext_utils import RTextEditButton
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
-from where2go.utils.dimensions import DimensionRegistry, DEFAULT_DIMENSIONS
+from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.api import PlayerAPI
@@ -17,7 +17,7 @@ class Proxy:
     def __init__(self, server: PluginServerInterface) -> None:
         self.config : CONFIG = server.load_config_simple("config.json", target_class=CONFIG)
         self.waypoint_manager : WaypointManager = WaypointManager(server)
-        self.dimensions = DimensionRegistry.from_dict(DEFAULT_DIMENSIONS)
+        self.dimensions = load_dimensions(server)
         for language, mapping in self.dimensions.translations().items():
             server.register_translation(language, mapping)
         self.api = PlayerAPI(self.config.player_api, self.dimensions)

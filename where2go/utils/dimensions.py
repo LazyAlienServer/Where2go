@@ -1,5 +1,6 @@
+import os, re
 from typing import Dict, List, Optional, Tuple, Union
-from mcdreforged.api.all import Serializable, RColor
+from mcdreforged.api.all import Serializable, RColor, RColorRGB, PluginServerInterface
 from where2go.constants import PLUGIN_ID
 
 
@@ -41,22 +42,34 @@ DEFAULT_DIMENSIONS = {
     }
 }
 
+DIMENSION_CONFIG_FILE = "dimension.json"
+
+
+def _parse_color(value: str) -> RColor:
+    '''A Minecraft color name or "#RRGGBB"; RColor.from_mc_value alone would read values like "2" as RGB'''
+    color = RColor.from_mc_value(value)
+    if isinstance(color, RColorRGB) and not re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
+        raise ValueError(f"Invalid color '{value}', expected a Minecraft color name or #RRGGBB")
+    return color
+
 
 class DimensionRegistry:
     '''Dimensions keyed by the name stored in waypoints (Dimension.dimension, without prefix)
 
-Raises ValueError on a non-integer id, a duplicate name or an invalid color'''
+Raises ValueError on a non-integer id, an empty or duplicate name, or an invalid color'''
 
     def __init__(self, dimensions: Dict[str, Dimension]) -> None:
         self._by_id: Dict[int, Dimension] = {}
         self._by_name: Dict[str, Dimension] = {}
         self._colors: Dict[str, Tuple[RColor, RColor]] = {}
         for key, dimension in dimensions.items():
+            if not dimension.dimension:
+                raise ValueError(f"Dimension '{key}' has an empty name")
             if dimension.dimension in self._by_name:
                 raise ValueError(f"Duplicate dimension '{dimension.dimension}'")
             self._by_id[int(key)] = dimension
             self._by_name[dimension.dimension] = dimension
-            self._colors[dimension.dimension] = (RColor.from_mc_value(dimension.color.title), RColor.from_mc_value(dimension.color.pos))
+            self._colors[dimension.dimension] = (_parse_color(dimension.color.title), _parse_color(dimension.color.pos))
 
     @classmethod
     def from_dict(cls, data: dict) -> "DimensionRegistry":
@@ -94,3 +107,16 @@ Raises ValueError on a non-integer id, a duplicate name or an invalid color'''
             for language, text in dimension.translation.items():
                 result.setdefault(language, {})[f"{PLUGIN_ID}.dimension.{dimension.dimension}"] = text
         return result
+
+
+def load_dimensions(server: PluginServerInterface) -> DimensionRegistry:
+    '''Load DIMENSION_CONFIG_FILE from the plugin config folder, writing DEFAULT_DIMENSIONS first if it is missing
+
+The file is read without default_config, because MCDR would drop every id that is not in the defaults.
+Invalid files raise instead of being regenerated'''
+    if not os.path.isfile(os.path.join(server.get_data_folder(), DIMENSION_CONFIG_FILE)):
+        server.save_config_simple(DEFAULT_DIMENSIONS, DIMENSION_CONFIG_FILE)
+    data = server.load_config_simple(DIMENSION_CONFIG_FILE)
+    if not isinstance(data, dict):
+        raise TypeError(f"{DIMENSION_CONFIG_FILE} must be an object keyed by dimension id")
+    return DimensionRegistry.from_dict(data)
