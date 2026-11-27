@@ -7,6 +7,7 @@ where2go:
         overworld: §2主世界 §a[{x}, {y}, {z}§a]§f
         the_nether: §4地狱 §c[{x}, {y}, {z}§c]§f
         the_end: §5末地 §d[{x}, {y}, {z}§d]§f
+        other: §7{dimension} §f[{x}, {y}, {z}§f]§f
       hover_text:
         xaero: §b添加Xaero坐标点
         xaero_old: §7(Xaero's Minimap v24.x及以下版本)

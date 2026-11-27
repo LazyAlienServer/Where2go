@@ -1,7 +1,7 @@
 from mcdreforged.api.all import RText, RTextBase, RTextList, RColor, RAction, RTextTranslation, RStyle
 from where2go.utils.waypoints.waypoint import Waypoint
 from where2go.utils.display_utils import rtr
-from where2go.utils.waypoints.constants import FORMATTING_CODES
+from where2go.utils.waypoints.constants import FORMATTING_CODES, VANILLA_DIMENSIONS
 from where2go.utils.waypoints.types import ClickEventFormat, ClickEventStyleParameter, WaypointData
 from typing import Union, Literal, Optional, List
 
@@ -122,7 +122,10 @@ class RTextWaypoint(RTextList):
 
     def _pos_text(self) -> str:
         x, y, z = self.waypoint.pos
-        return rtr(f"waypoints.display.pos.{self.waypoint.dimension}", x=x, y=y, z=z)
+        dimension = self.waypoint.dimension
+        if dimension in VANILLA_DIMENSIONS:
+            return rtr(f"waypoints.display.pos.{dimension}", x=x, y=y, z=z)
+        return rtr("waypoints.display.pos.other", dimension=dimension, x=x, y=y, z=z)
     
     def _xaero_click_button(self, style: ClickEventStyleParameter = "default") -> Union[RText, RTextList]:
         style = RTextWaypoint._click_event_format if style == "default" else style
@@ -150,10 +153,8 @@ class RTextWaypoint(RTextList):
                     trans_pos, trans_dimension = (x//NETHER_SCALE, y, z//NETHER_SCALE), "the_nether"
                 case "the_nether":
                     trans_pos, trans_dimension = (x*NETHER_SCALE, y, z*NETHER_SCALE), "overworld"
-                case "the_end":
+                case _: # the_end and non-vanilla dimensions have no coordinate mapping
                     return None
-                case _:
-                    raise ValueError(f"Cannot transform waypoint in '{waypoint.dimension}' dimension")
             linked_waypoint = Waypoint(trans_pos, trans_dimension, waypoint.name, waypoint.title, waypoint.color)
             linker = "§8-> "
         elif isinstance(linked_waypoint_parameter, Waypoint):
