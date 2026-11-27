@@ -10,6 +10,7 @@ from where2go.utils.display_utils import rtr, help_msg, help_dict
 from where2go.constants import PLUGIN_ID
 from where2go.config import CONFIG
 import re
+from typing import Optional
 
 
 def _format_edit_value(field: str, value) -> str:
@@ -349,5 +350,14 @@ class Proxy:
             server.say(RTextList(rtr("command.player_pos.closest", distance="%.1f"%closest[1]), RTextWaypointSimple(closest[0], self.waypoint_manager.get_linked_waypoint_data(closest[0]))))
 
 
-def on_load(server: PluginCommandSource, prev_module):
+proxy: Optional[Proxy] = None
+
+
+def on_load(server: PluginServerInterface, prev_module):
+    global proxy
     proxy = Proxy(server)
+
+
+def on_unload(server: PluginServerInterface):
+    if proxy is not None:
+        proxy.waypoint_manager.save()

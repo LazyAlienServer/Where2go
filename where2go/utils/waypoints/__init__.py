@@ -63,14 +63,22 @@ class WaypointManager:
             i["waypoint"] = Waypoint(**i["waypoint"])
     
 
-    def _save_data(self):
+    def _serialize(self) -> str:
         data = deepcopy(self.data)
         for i in data:
             i["waypoint"] = i["waypoint"].to_dict()
+        return json.dumps(data, indent="    ")
+
+
+    def _save_data(self):
+        self._write(self._serialize())
+
+
+    def _write(self, content: str):
         # Write to a temp file and replace, so a crash mid-write cannot truncate data.json
         temp_file = self.file + ".tmp"
         with open(temp_file, "w") as file:
-            file.write(json.dumps(data, indent="    "))
+            file.write(content)
             file.flush()
             os.fsync(file.fileno())
         os.replace(temp_file, self.file)
@@ -174,7 +182,15 @@ class WaypointManager:
 
     @_synchronized
     def save(self):
-        self._save_data()
+        '''Write data.json only if it differs from memory, e.g. after an earlier save failed'''
+        content = self._serialize()
+        try:
+            with open(self.file, "r") as file:
+                if file.read() == content:
+                    return
+        except OSError:
+            pass
+        self._write(content)
     
 
     def filter_linked_waypoints(self, datas: List[WaypointData]) -> List[WaypointData]:
