@@ -77,7 +77,7 @@
 
 ## 演示
 
-![show](show.jpg)
+![show](show_zh_cn.svg)
 
 ## 配置文件
 
