@@ -5,12 +5,12 @@ class COMMAND_CONFIG(Serializable):
     waypoints: str = "!!wp"
     whereis: str = "!!vris"
     here: str = "!!here"
-    fastsearch_regex: str = "^(?P<name>\w+)在哪里?？?$"
+    fastsearch_regex: str = r"^(?P<name>\w+)在哪里?？?$"
     fastsearch_prompt: str = "XXX在哪"
     page_size: int = 5
 
 class PLAYER_API_CONFIG(Serializable):
-    prefix_regex: str = "(?:\[.+\])?"
+    prefix_regex: str = r"(?:\[.+\])?"
     player_list_sep: str = ", "
     highlight_command: str = "effect give {player} minecraft:glowing 15 0 true"
 
