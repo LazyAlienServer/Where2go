@@ -81,12 +81,6 @@ color : int | str
         dimension = dimension.replace("-","_")
         # An empty color field falls back to a random color
         return Waypoint((int(x), int(y), int(z)), dimension, name, title, int(color) if color else None)
-    
-
-    def get_xaero_waypoint(self):
-        # Inverse of the dimension parsing in transform_xaero_waypoint, also covering non-vanilla dimensions
-        dimension = "Internal-" + self.dimension.replace("_", "-")
-        return f"xaero-waypoint:{self.name}:{self.title}:{':'.join(map(str,self.pos))}:{FORMATTING_CODES.index(self.color)}:false:0:{dimension}"
 
 
 def is_valid_label(text: str) -> bool:

@@ -10,6 +10,20 @@ from typing import Union, Literal, Optional, List
 NETHER_SCALE = 8
 
 
+def _quote(text: str) -> str:
+    '''Format text as a QuotableText argument'''
+    if " " in text or text.startswith('"'):
+        return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return text
+
+
+def add_command(command_prefix: str, waypoint: Waypoint, force: bool = False) -> str:
+    '''The addpos (or forceaddpos) command that recreates the waypoint'''
+    x, y, z = waypoint.pos
+    literal = "forceaddpos" if force else "addpos"
+    return f"{command_prefix} {literal} {x} {y} {z} {waypoint.dimension} {_quote(waypoint.name)} {_quote(waypoint.title)} {waypoint.color}"
+
+
 class RTextButton(RText):
 
     def __init__(self, button_text: str, button_color: RColor, click_command: str, hover_text: RTextBase, click_action: RAction = RAction.run_command):
@@ -51,7 +65,7 @@ class RTextTemporaryButton(RTextButton): # for adding temporary waypoints to sha
 
     def __init__(self, waypoint: Waypoint, command_prefix: str):
         button_color = RColor.green
-        click_command = f"{command_prefix} add {waypoint.get_xaero_waypoint()}"
+        click_command = add_command(command_prefix, waypoint)
         hover_text = rtr("waypoints.display.hover_text.temporary").set_color(RColor.green)
         super().__init__("[+]", button_color, click_command, hover_text)
 

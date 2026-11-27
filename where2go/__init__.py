@@ -1,6 +1,6 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple, EditStatus
-from where2go.utils.waypoints.rtext_utils import RTextEditButton
+from where2go.utils.waypoints.rtext_utils import RTextEditButton, add_command
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
 from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
@@ -150,8 +150,7 @@ class Proxy:
                 return
             search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 32)
             if not force and search:
-                forceadd_wp = context["waypoint"] if "waypoint" in context.keys() else waypoint.get_xaero_waypoint()
-                source.reply(RTextList(rtr("command.add.fail.waypoint_close"), " ", rtr("command.add.fail.forceadd").c(RAction.run_command, f"{self.prefix} forceadd {forceadd_wp}")))
+                source.reply(RTextList(rtr("command.add.fail.waypoint_close"), " ", rtr("command.add.fail.forceadd").c(RAction.run_command, add_command(self.prefix, waypoint, force=True))))
                 for i in search:
                     source.reply(RTextList("%.1fm "%waypoint.distance(i["waypoint"].pos), RTextWaypoint(i["waypoint"], id=i["id"])))
                 return
