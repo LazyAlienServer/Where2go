@@ -230,7 +230,7 @@ class Proxy:
     def player_pos(self, source: CommandSource, context: CommandContext, player: str):
         player_list = self.api.get_player_list()
         server = source.get_server()
-        if player not in player_list:
+        if not player_list or player not in player_list:
             server.say(rtr("command.player_pos.nodata"))
             return
         player_pos = self.api.get_player_pos(player)

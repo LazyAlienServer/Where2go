@@ -34,5 +34,11 @@ class PlayerAPI:
         }
 
     def get_player_list(self, timeout: int = 5) -> Union[List[str], None]:
-        player_list = [re.fullmatch(f"{self.config.prefix_regex}(.+)", i).groups()[-1] for i in get_server_player_list()[2]]
+        result = get_server_player_list()
+        if result is None:
+            return None
+        player_list = []
+        for name in result[2]:
+            match = re.fullmatch(f"{self.config.prefix_regex}(.+)", name)
+            player_list.append(match.groups()[-1] if match else name)
         return player_list
