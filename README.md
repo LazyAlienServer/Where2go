@@ -27,6 +27,22 @@
 
 `!!wp addhere <name>` 将玩家当前位置添加为名为`name`的坐标点
 
+`!!wp edit <id> name <name>` 修改坐标点名称
+
+`!!wp edit <id> title <title>` 修改坐标点标题
+
+`!!wp edit <id> color <color>` 修改坐标点颜色，`color` 为 `0-9` 或 `a-f` 中的一个字符
+
+`!!wp edit <id> pos <x> <y> <z> [dimension]` 修改坐标点坐标。`dimension` 可以省略，省略时维度不变
+
+注意：
+
+- 名称和标题中不能有 `:`；
+- 新坐标不能与同一维度中其他坐标点的坐标完全相同；
+- 修改后，坐标点原有的连接保持不变。
+
+修改过的坐标点，在 `!!wp info` 中会显示最后修改者和修改时间。
+
 `!!wp remove <id>` 移除坐标点
 
 `!!wp link <id> <target_id>` 建立两个坐标点之间的连接。例如连接下界传送门的两侧，或末地折跃门的两端。连接后查询坐标点时会自动显示对应维度的链接目标
@@ -39,7 +55,7 @@
 
 `!!wp search <name>` 按照坐标点名称`name`搜索坐标点
 
-`!!wp info <id>` 查看id为`id`的坐标点详情
+`!!wp info <id>` 查看id为`id`的坐标点详情，点击 `[✎]` 可以快捷修改坐标点信息
 
 ## 更先进的!!here与!!vris
 
@@ -96,3 +112,4 @@
 
 - [x] 将主世界和地狱的两个坐标点进行关联
 - [x] `!!wp add here/<player>`快速将玩家位置添加为坐标点
+- [x] `!!wp edit` 修改坐标点
