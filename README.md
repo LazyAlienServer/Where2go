@@ -12,7 +12,7 @@
 
 **MCDR**
 
-- `MCDReforged >= 2.8.0`
+- `MCDReforged >= 2.16.0`
 
 **MCDR 插件**
 

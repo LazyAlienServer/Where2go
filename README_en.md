@@ -12,7 +12,7 @@ A powerful location plugin for MCDReforged: share waypoints, look up player posi
 
 **MCDR**
 
-- `MCDReforged >= 2.8.0`
+- `MCDReforged >= 2.16.0`
 
 **MCDR plugins**
 
