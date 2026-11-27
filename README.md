@@ -21,13 +21,15 @@
 
 ## 共享坐标点
 
-`!!wp add <xaero-waypoint>` 添加 Xaero 坐标点
+在 Xaero 地图中分享坐标点后，插件会**自动识别**，点击临时坐标点后方的 `[+]` 即可添加。
 
-在 Xaero 地图中分享坐标点后，插件可**自动识别**。点击临时坐标点后方的 `[+]` 即可添加。若两个坐标点距离过近，插件会进行提示，以防重复添加。
-
-`!!wp addpos <x> <y> <z> <dimension> <name>` 
+`!!wp add <x> <y> <z> <dimension> <name> [title] [color]`
 
 添加名为 `name`，坐标为 `(x, y, z)`，位于 `dimension` 维度的坐标点。对于原版维度，`dimension` 可以为 `overworld` `the_nether` `the_end` 或分别简写为 `o` `n` `e`。其他维度见 [dimension.json](#dimensionjson)
+
+`title` 和 `color` 可以省略：省略时标题取名称的第一个字符，颜色随机。`color` 为 `0-9` 或 `a-f` 中的一个字符。名称或标题中有空格时，用双引号括起来，例如 `!!wp add 0 64 0 o "My Base" MB c`
+
+附近 32m 内已有坐标点时，插件会进行提示，以防重复添加。确认要添加的话，点击提示中的"仍要添加"，或使用参数相同的 `!!wp forceadd`。坐标完全相同时无法添加。
 
 `!!wp addhere <name>` 将玩家当前位置添加为名为 `name` 的坐标点
 
@@ -135,7 +137,7 @@
 - 维度名，坐标点按这个名字保存。不能为空，也不能与其他维度重复
 
 **alias** `list`
-- 维度别名。`addpos`、`edit` 的 `dimension` 参数可以使用别名、维度名，或带前缀的维度名
+- 维度别名。`add`、`edit` 的 `dimension` 参数可以使用别名、维度名，或带前缀的维度名
 
 **color** `dict`
 - `title` 为维度名的颜色，`pos` 为坐标的颜色。可以是 Minecraft 颜色名（如 `dark_green`），或 `#RRGGBB`
