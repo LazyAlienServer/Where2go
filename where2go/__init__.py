@@ -58,7 +58,7 @@ class Proxy:
         builder.command(f"{prefix} info", lambda source, context: source.reply(help_msg("info", prefix)))
         builder.command(f"{prefix} info <id>", self.info)
         builder.arg("new_name", GreedyText) # wp edit
-        builder.arg("new_title", Text)
+        builder.arg("new_title", GreedyText)
         builder.arg("new_color", Text)
         builder.command(f"{prefix} edit", lambda source, context: source.reply(help_msg("edit", prefix)))
         builder.command(f"{prefix} edit <id>", self.info)
