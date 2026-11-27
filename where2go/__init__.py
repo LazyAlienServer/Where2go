@@ -1,5 +1,6 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple
+from where2go.utils.waypoints.waypoint import parse_dimension
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.api import PlayerAPI
@@ -82,18 +83,10 @@ class Proxy:
     @new_thread(f"{PLUGIN_ID}-add")
     def add(self, source: CommandSource, context: CommandContext, force=False, from_pos = False, from_here = False):
         if from_pos:
-            DIMS = {"o": "overworld", "n": "the_nether", "e": "the_end"}
-            dimension = context["dimension"]
-            if dimension in DIMS:
-                dimension = DIMS[dimension]
-            else:
-                for dim in DIMS.values():
-                    if dim == dimension or dim == "minecraft:"+dimension:
-                        dimension = dim
-                        break
-                else:
-                    source.reply(rtr("command.add.fail.dimension_invalid"))
-                    return
+            dimension = parse_dimension(context["dimension"])
+            if dimension is None:
+                source.reply(rtr("command.add.fail.dimension_invalid"))
+                return
             waypoint = Waypoint((context["pos_x"], context["pos_y"], context["pos_z"]), dimension, context["name"])
         elif from_here:
             if not source.is_player:
