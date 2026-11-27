@@ -149,7 +149,8 @@ class WaypointManager:
                 continue
             if linked_id := data.get("link", None):
                 linked_ids.add(linked_id)
-                if (linked_waypoint := self.search_id(linked_id))["waypoint"].dimension == "overworld":
+                linked_waypoint = self.search_id(linked_id)
+                if linked_waypoint and linked_waypoint["waypoint"].dimension == "overworld":
                     filtered_datas.append(linked_waypoint)
                     continue
             filtered_datas.append(data)
