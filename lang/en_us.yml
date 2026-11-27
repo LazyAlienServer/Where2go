@@ -14,7 +14,6 @@ where2go:
         edit: §7Click to edit
       default_title: §e@§f
       temporary: §e# §7(temporary)§f
-      error: §4Wrong Waypoint
       id: "§eID§7:§f{id}"
       link: §eID§7:§f{id} §b⇆ §eID§7:§f{target_id}
   
@@ -82,8 +81,6 @@ where2go:
   
   help:
     wp: A powerful tool for sharing coordinates
-    add: After you §dshared your waypoint §fin §eXaero's Map, this plugin will detect it automatically, click the §a[+]§f on the right to add this waypoint
-    forceadd: Forcibly add a waypoint
     addpos: Add waypoint from the input coordinates, where §edimension§f can be §do§f(overworld), §dn§f(the_nether) or §de§f(the_end). §etitle§f and §ecolor§f (§d0-9§f or §da-f§f) are optional, quote the name or title with §d"§f if it contains spaces
     forceaddpos: Forcibly add a waypoint without checking for nearby waypoints, arguments are the same as §eaddpos
     addhere: Add your current location as a waypoint.

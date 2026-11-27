@@ -5,7 +5,7 @@ from enum import Enum
 import time, datetime, difflib, os, json, threading, functools, secrets, string
 from copy import deepcopy
 from where2go.utils.waypoints.types import WaypointData
-from where2go.utils.waypoints.rtext_utils import RTextWaypoint, RTextWaypointSimple, RTextWaypointError
+from where2go.utils.waypoints.rtext_utils import RTextWaypoint, RTextWaypointSimple
 from where2go.utils.dimensions import DimensionRegistry
 
 

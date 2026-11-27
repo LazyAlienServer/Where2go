@@ -1,5 +1,5 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
-from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple, EditStatus
+from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointSimple, EditStatus
 from where2go.utils.waypoints.rtext_utils import RTextEditButton, add_command
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
 from where2go.utils.dimensions import load_dimensions
@@ -42,11 +42,6 @@ class Proxy:
         builder.command(f"{prefix} help", self.help_msg)
         for key in help_dict.keys():
             builder.command(f"{prefix} {key}", lambda source, context: source.reply(help_msg(prefix, key)))
-        builder.arg("waypoint", GreedyText) # wp add
-        builder.command(f"{prefix} add", lambda source, context: source.reply(help_msg("add", prefix)))
-        builder.command(f"{prefix} add <waypoint>", self.add)
-        builder.command(f"{prefix} forceadd", lambda source, context: source.reply(help_msg("forceadd", prefix)))
-        builder.command(f"{prefix} forceadd <waypoint>", lambda source, context: self.add(source, context, force = True))
         builder.arg('pos_x', Integer) # wp addpos
         builder.arg('pos_y', Integer)
         builder.arg('pos_z', Integer)
@@ -60,7 +55,7 @@ class Proxy:
             for args in ("<waypoint_name>", "<waypoint_name> <waypoint_title>", "<waypoint_name> <waypoint_title> <waypoint_color>"):
                 builder.command(f"{prefix} {literal} <pos_x> <pos_y> <pos_z> <dimension> {args}", lambda source, context, force=force: self.add(source, context, force=force, from_pos=True))
         builder.command(f"{prefix} addhere", lambda source, context: source.reply(help_msg("addhere", prefix)))
-        builder.command(f"{prefix} addhere <name>", lambda source, context: self.add(source, context, from_here = True))
+        builder.command(f"{prefix} addhere <name>", self.add)
         builder.arg("id", Text) # wp remove
         builder.command(f"{prefix} remove", lambda source, context: source.reply(help_msg("remove", prefix)))
         builder.command(f"{prefix} remove <id>", self.remove)
@@ -110,7 +105,7 @@ class Proxy:
 
 
     @new_thread(f"{PLUGIN_ID}-add")
-    def add(self, source: CommandSource, context: CommandContext, force=False, from_pos = False, from_here = False):
+    def add(self, source: CommandSource, context: CommandContext, force=False, from_pos = False):
         if from_pos:
             dimension = self.dimensions.parse(context["dimension"])
             if dimension is None:
@@ -127,7 +122,7 @@ class Proxy:
                     source.reply(rtr("command.add.fail.invalid_color"))
                     return
             waypoint = Waypoint((context["pos_x"], context["pos_y"], context["pos_z"]), dimension, name, title, color)
-        elif from_here:
+        else:
             if not source.is_player:
                 source.reply(rtr("command.add.fail.player_only"))
                 return
@@ -136,11 +131,6 @@ class Proxy:
                 source.reply(rtr("command.add.fail.player_pos_unavailable"))
                 return
             waypoint = Waypoint(player_pos["pos"], player_pos["dimension"], context["name"])
-        else:
-            waypoint : Waypoint = Waypoint.transform_xaero_waypoint(context["waypoint"])
-            if not waypoint:
-                source.reply(RTextWaypointError())
-                return
         with self.waypoint_manager.lock:
             search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 0)
             if search:

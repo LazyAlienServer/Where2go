@@ -214,10 +214,3 @@ class RTextWaypointSimple(RTextWaypoint):
             linked_id=linked_id,
             **kwargs
         )
-
-
-class RTextWaypointError(RText):
-    
-    def __init__(self):
-        error_text = rtr("waypoints.display.error")
-        super().__init__(error_text)

@@ -7,8 +7,6 @@ def rtr(key, *args, **kwargs):
     return ServerInterface.si().rtr(PLUGIN_ID+"."+key, *args, **kwargs)
 
 help_dict = {
-    "add": "<waypoint>",
-    "forceadd": "<waypoint>",
     "addpos": "<pos_x> <pos_y> <pos_z> <dimension> <name> [title] [color]",
     "forceaddpos": "<pos_x> <pos_y> <pos_z> <dimension> <name> [title] [color]",
     "addhere": "<name>",
