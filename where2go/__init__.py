@@ -25,8 +25,8 @@ class Proxy:
 
     def __init__(self, server: PluginServerInterface) -> None:
         self.config : CONFIG = server.load_config_simple("config.json", target_class=CONFIG)
-        self.waypoint_manager : WaypointManager = WaypointManager(server)
         self.dimensions = load_dimensions(server)
+        self.waypoint_manager : WaypointManager = WaypointManager(server, self.dimensions)
         for language, mapping in self.dimensions.translations().items():
             server.register_translation(language, mapping)
         self.api = PlayerAPI(self.config.player_api, self.dimensions)

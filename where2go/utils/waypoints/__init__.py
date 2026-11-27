@@ -6,6 +6,7 @@ import time, datetime, difflib, os, json, threading, functools, secrets, string
 from copy import deepcopy
 from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.waypoints.rtext_utils import RTextWaypoint, RTextWaypointSimple, RTextWaypointError
+from where2go.utils.dimensions import DimensionRegistry
 
 
 def _synchronized(func):
@@ -31,7 +32,7 @@ class EditResult(NamedTuple):
 
 class WaypointManager:
 
-    def __init__(self, server: PluginServerInterface, save_everytime = True) -> None:
+    def __init__(self, server: PluginServerInterface, dimensions: DimensionRegistry, save_everytime = True) -> None:
         self.server = server
         # Commands run on both MCDR's task thread and plugin threads; hold this lock across check-then-modify sequences
         self.lock = threading.RLock()
@@ -40,8 +41,9 @@ class WaypointManager:
             os.makedirs(path)
         self.file = os.path.join(path, "data.json")
         self.data: List[WaypointData] = self._read_data()
-        self._load_data()
         self.save_everytime = save_everytime
+        if self._load_data(dimensions):
+            self._save_data()
     
 
     def _read_data(self) -> list:
@@ -58,9 +60,19 @@ class WaypointManager:
             return []
 
 
-    def _load_data(self):
+    def _load_data(self, dimensions: DimensionRegistry) -> bool:
+        '''Build Waypoint objects, renaming prefixed dimension names (stored by v0.6.0) to configured ones; returns whether any was renamed'''
+        renamed = 0
         for i in self.data:
-            i["waypoint"] = Waypoint(**i["waypoint"])
+            waypoint = Waypoint(**i["waypoint"])
+            dimension = dimensions.get(waypoint.dimension)
+            if dimension is not None and dimension.dimension != waypoint.dimension:
+                waypoint = waypoint.replace(dimension=dimension.dimension)
+                renamed += 1
+            i["waypoint"] = waypoint
+        if renamed:
+            self.server.logger.info(f"Renamed the dimension of {renamed} waypoint(s) to the names in dimension.json")
+        return renamed > 0
     
 
     def _serialize(self) -> str:
