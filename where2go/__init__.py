@@ -106,21 +106,22 @@ class Proxy:
             if not waypoint:
                 source.reply(RTextWaypointError())
                 return
-        search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 0)
-        if search:
-            search = search[0]
-            source.reply(rtr("command.add.fail.waypoint_exist"))
-            source.reply(RTextWaypointSimple(search, self.waypoint_manager.get_linked_waypoint_data(search)))
-            return
-        search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 32)
-        if not force and search:
-            forceadd_wp = context["waypoint"] if "waypoint" in context.keys() else waypoint.get_xaero_waypoint()
-            source.reply(RTextList(rtr("command.add.fail.waypoint_close"), " ", rtr("command.add.fail.forceadd").c(RAction.run_command, f"{self.prefix} forceadd {forceadd_wp}")))
-            for i in search:
-                source.reply(RTextList("%.1fm "%waypoint.distance(i["waypoint"].pos), RTextWaypoint(i["waypoint"], id=i["id"])))
-            return
-        creater = source.player if source.is_player else "[Server]"
-        data = self.waypoint_manager.add(creater, waypoint)
+        with self.waypoint_manager.lock:
+            search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 0)
+            if search:
+                search = search[0]
+                source.reply(rtr("command.add.fail.waypoint_exist"))
+                source.reply(RTextWaypointSimple(search, self.waypoint_manager.get_linked_waypoint_data(search)))
+                return
+            search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 32)
+            if not force and search:
+                forceadd_wp = context["waypoint"] if "waypoint" in context.keys() else waypoint.get_xaero_waypoint()
+                source.reply(RTextList(rtr("command.add.fail.waypoint_close"), " ", rtr("command.add.fail.forceadd").c(RAction.run_command, f"{self.prefix} forceadd {forceadd_wp}")))
+                for i in search:
+                    source.reply(RTextList("%.1fm "%waypoint.distance(i["waypoint"].pos), RTextWaypoint(i["waypoint"], id=i["id"])))
+                return
+            creater = source.player if source.is_player else "[Server]"
+            data = self.waypoint_manager.add(creater, waypoint)
         source.reply(rtr("command.add.success", id=data["id"]))
         source.reply(RTextWaypointSimple(data)) # A new waypoint won't have a link yet
             

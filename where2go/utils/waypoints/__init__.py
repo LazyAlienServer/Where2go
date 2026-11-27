@@ -1,16 +1,26 @@
 from .waypoint import Waypoint
 from mcdreforged.api.all import PluginServerInterface
 from typing import List, Union, Tuple, Optional, Literal, Dict
-import time, datetime, difflib, os, json
+import time, datetime, difflib, os, json, threading, functools
 from copy import deepcopy
 from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.waypoints.rtext_utils import RTextWaypoint, RTextWaypointSimple, RTextWaypointError
+
+
+def _synchronized(func):
+    @functools.wraps(func)
+    def wrapper(self: "WaypointManager", *args, **kwargs):
+        with self.lock:
+            return func(self, *args, **kwargs)
+    return wrapper
 
 
 class WaypointManager:
 
     def __init__(self, server: PluginServerInterface, save_everytime = True) -> None:
         self.server = server
+        # Commands run on both MCDR's task thread and plugin threads; hold this lock across check-then-modify sequences
+        self.lock = threading.RLock()
         path = server.get_data_folder()
         if not os.path.isdir(path):
             os.makedirs(path)
@@ -64,6 +74,7 @@ class WaypointManager:
         return id
 
 
+    @_synchronized
     def add(self, creator: str, waypoint: Waypoint) -> WaypointData:
         data = {
             "id": self._gen_id(),
@@ -77,6 +88,7 @@ class WaypointManager:
         return data
 
     
+    @_synchronized
     def remove(self, id: str) -> Union[None, WaypointData]:
         data = self.search_id(id)
         if not data:
@@ -91,6 +103,7 @@ class WaypointManager:
         return data
     
 
+    @_synchronized
     def link(self, id1: str, id2: str) -> Union[None, Tuple[WaypointData, WaypointData], Tuple[str, str]]:
         index1 = self.search_index(id1)
         index2 = self.search_index(id2)
@@ -105,6 +118,7 @@ class WaypointManager:
         return (self.data[index1], self.data[index2])
     
 
+    @_synchronized
     def unlink(self, id: str) -> Union[None, Literal[False], Tuple[WaypointData, Optional[WaypointData]]]:
         index = self.search_index(id)
         if index is None:
@@ -125,6 +139,7 @@ class WaypointManager:
         return (self.data[index], self.data[linked_index])
     
 
+    @_synchronized
     def save(self):
         self._save_data()
     
