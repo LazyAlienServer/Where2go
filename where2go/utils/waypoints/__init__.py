@@ -15,18 +15,24 @@ class WaypointManager:
         if not os.path.isdir(path):
             os.makedirs(path)
         self.file = os.path.join(path, "data.json")
-        with open(self.file, "r+" if os.path.isfile(self.file) else "w+") as file:
-            data = file.read()
-            try:
-                data = json.loads(data)
-            except:
-                data = []
-                file.write("[]")
-            file.close()
-        self.data: List[WaypointData] = data
+        self.data: List[WaypointData] = self._read_data()
         self._load_data()
         self.save_everytime = save_everytime
     
+
+    def _read_data(self) -> list:
+        if not os.path.isfile(self.file):
+            return []
+        try:
+            with open(self.file, "r") as file:
+                return json.load(file)
+        except ValueError:
+            # Keep the unreadable file for manual recovery instead of overwriting it on the next save
+            backup = f"{self.file}.corrupt-{time.strftime('%Y%m%d-%H%M%S')}"
+            os.replace(self.file, backup)
+            self.server.logger.exception(f"Failed to parse {self.file}, moved it to {backup}")
+            return []
+
 
     def _load_data(self):
         for i in self.data:
