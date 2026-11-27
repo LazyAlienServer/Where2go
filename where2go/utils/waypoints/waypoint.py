@@ -74,7 +74,8 @@ color : int | str
             return
         name, title, x, y, z, color, dimension = result.groups()
         dimension = dimension.replace("-","_")
-        return Waypoint((int(x), int(y), int(z)), dimension, name, title, int(color))
+        # An empty color field falls back to a random color
+        return Waypoint((int(x), int(y), int(z)), dimension, name, title, int(color) if color else None)
     
 
     def get_xaero_waypoint(self, dimensions_map = {"overworld": "Internal-overworld", "the_nether": "Internal-the-nether", "the_end": "Internal-the-end"}):
