@@ -75,6 +75,9 @@ where2go:
     list: List all §ewaypoints§f, click §3<< §fand §3>>§f to turn to next page
     search: Search §ewaypoints§f by name
     info: Query detailed info of waypoints using §ewaypoint ID
+    fastsearch: Enter §b{prompt} §fin chat to quickly search for waypoints or players
+    here: Broadcast your location
+    whereis: Query a player's location
   page:
     page_error: §4Page number should be an integer!
     page_outofindex: §4The page number does not exist!
@@ -87,7 +90,3 @@ where2go:
     next: "§3>>"
     next_prompt: Next Page
     end_prompt: You've reached the end
-  
-    fastsearch: Enter §b{prompt} §fin chat to quickly search for waypoints or players
-    here: Broadcast your location
-    whereis: Query a player's location
