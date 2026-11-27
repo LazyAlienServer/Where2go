@@ -62,7 +62,7 @@
 
 `!!wp list [page]` 列出所有的坐标点。`page` 为可选项，不填则默认为 `1`
 
-`!!wp search <name>` 按照坐标点名称 `name` 搜索坐标点
+`!!wp search <name>` 按照坐标点名称 `name` 搜索坐标点，`name` 中可以有空格
 
 `!!wp info <id>` 查看 id 为 `id` 的坐标点详情，点击 `[✎]` 可以快捷修改坐标点信息
 

@@ -62,7 +62,7 @@ For an edited waypoint, `!!wp info` shows who edited it last and when.
 
 `!!wp list [page]` Lists all waypoints. `page` is optional and defaults to `1`
 
-`!!wp search <name>` Searches waypoints by name
+`!!wp search <name>` Searches waypoints by name. `name` can contain spaces
 
 `!!wp info <id>` Shows the details of the waypoint with this id. Click the `[✎]` after an item to fill in the command that edits it
 

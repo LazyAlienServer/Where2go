@@ -81,9 +81,9 @@ class Proxy:
         builder.command(f"{prefix} list <page>", self.list)
         builder.command(f"{prefix} autolink", self.autolink) # wp autolink
         builder.command(f"{prefix} autolink <page>", self.autolink)
-        builder.arg("name", Text) # wp search
+        builder.arg("keyword", GreedyText) # wp search
         builder.command(f"{prefix} search", lambda source, context: source.reply(help_msg("search", prefix)))
-        builder.command(f"{prefix} search <name>", self.search)
+        builder.command(f"{prefix} search <keyword>", self.search)
         here_prefix = self.config.command.here # here
         builder.command(f"{here_prefix}", lambda source, context: self.player_pos(source, context, source.player) if source.is_player else None)
         builder.arg("player", Text)
@@ -266,7 +266,7 @@ class Proxy:
     
 
     def search(self, source: CommandSource, context: CommandContext):
-        name = context["name"]
+        name = context["keyword"]
         target = self.waypoint_manager.search_name(name)
         if not target:
             source.reply(rtr("command.search.nodata", name=name))
