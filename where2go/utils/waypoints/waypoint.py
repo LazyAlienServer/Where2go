@@ -32,7 +32,7 @@ color : int | str
   A minecraft formatting code representing the color of the waypoint
   If None, randomly generate'''
 
-        self.pos: tuple = pos
+        self.pos: tuple = tuple(pos) # JSON loads positions as lists
         self.dimension: str = dimension
         self.name: str = name
         if not title:
