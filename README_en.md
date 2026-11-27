@@ -32,7 +32,7 @@ Adds a waypoint named `name` at `(x, y, z)` in the `dimension` dimension. For va
 
 `title` and `color` are optional. When omitted, the title is the first character of the name and the color is random. `color` is a single character from `0-9` or `a-f`. Quote the name or title if it contains spaces, e.g. `!!wp add 0 64 0 o "My Base" MB c`.
 
-If another waypoint exists within 32m, the plugin asks before adding, to avoid duplicates. To add it anyway, click "Force add?" in the prompt, or use `!!wp forceadd` with the same arguments. A waypoint at exactly the same coordinates cannot be added.
+If another waypoint exists nearby (within 32m by default, see [distance](#distance)), the plugin asks before adding, to avoid duplicates. To add it anyway, click "Force add?" in the prompt, or use `!!wp forceadd` with the same arguments. A waypoint at exactly the same coordinates cannot be added.
 
 `!!wp addhere <name>` Adds your current position as a waypoint named `name`
 
@@ -68,15 +68,15 @@ For an edited waypoint, `!!wp info` shows who edited it last and when.
 
 ## Better !!here and !!vris
 
-`!!here` Broadcasts your position. If there is a waypoint within 100m, it is shown as a "nearby waypoint" as well
+`!!here` Broadcasts your position. If there is a waypoint nearby (within 100m by default, see [distance](#distance)), it is shown as a "nearby waypoint" as well
 
-`!!vris <player>` Shows the position of `player`. If there is a waypoint within 100m of that player, it is shown as a "nearby waypoint" as well
+`!!vris <player>` Shows the position of `player`. If there is a waypoint near that player, it is shown as a "nearby waypoint" as well
 
 This tells you at a glance where a player is, e.g. next to the all-items storage. It can also help you find the Nether portal closest to a player.
 
 ## Smarter queries
 
-Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. To use an English phrase instead, change `fastsearch_regex` (see below).
+Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. For a player, the nearby waypoint is shown as well. To use an English phrase instead, change `fastsearch_regex` (see below).
 
 ## Showcase
 
@@ -110,6 +110,16 @@ Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. To u
 
 **fastsearch_prompt** `str`
 - Help text of the quick query shown in MCDR's `!!help`
+
+### distance
+
+All distances are in blocks.
+
+**nearby** `int`
+- For `!!here`, `!!vris` and quick queries of a player, the closest waypoint within this distance is shown. Defaults to `100`
+
+**add_warning** `int`
+- When adding a waypoint, the plugin warns about possible duplicates if another waypoint is within this distance. Defaults to `32`
 
 ### player_api
 

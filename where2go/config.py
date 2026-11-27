@@ -17,7 +17,12 @@ class PLAYER_API_CONFIG(Serializable):
 class XAERO_CONFIG(Serializable):
     click_event_format: ClickEventFormat = ["old", "new"]
 
+class DISTANCE_CONFIG(Serializable):
+    nearby: int = 100
+    add_warning: int = 32
+
 class CONFIG(Serializable):
     xaero: XAERO_CONFIG = XAERO_CONFIG()
     command: COMMAND_CONFIG = COMMAND_CONFIG()
+    distance: DISTANCE_CONFIG = DISTANCE_CONFIG()
     player_api: PLAYER_API_CONFIG = PLAYER_API_CONFIG()

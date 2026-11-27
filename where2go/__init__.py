@@ -138,7 +138,7 @@ class Proxy:
                 source.reply(rtr("command.add.fail.waypoint_exist"))
                 source.reply(RTextWaypointSimple(search, self.waypoint_manager.get_linked_waypoint_data(search)))
                 return
-            search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 32)
+            search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, self.config.distance.add_warning)
             if not force and search:
                 source.reply(RTextList(rtr("command.add.fail.waypoint_close"), " ", rtr("command.add.fail.forceadd").c(RAction.run_command, add_command(self.prefix, waypoint, force=True))))
                 for i in search:
@@ -311,7 +311,7 @@ class Proxy:
         
         server.say(RTextWaypoint(waypoint))
         source.get_server().execute(self.config.player_api.highlight_command.format(player=player))
-        closest = self.waypoint_manager.search_closest(player_pos["pos"], player_pos["dimension"], 128)
+        closest = self.waypoint_manager.search_closest(player_pos["pos"], player_pos["dimension"], self.config.distance.nearby)
         if closest:
             server.say(RTextList(rtr("command.player_pos.closest", distance="%.1f"%closest[1]), RTextWaypointSimple(closest[0], self.waypoint_manager.get_linked_waypoint_data(closest[0]))))
 
@@ -349,7 +349,7 @@ class Proxy:
         waypoint = Waypoint(player_pos["pos"], player_pos["dimension"], name)
         server.say(RTextWaypoint(waypoint))
         server.execute(self.config.player_api.highlight_command.format(player=name))
-        closest = self.waypoint_manager.search_closest(player_pos["pos"], player_pos["dimension"], 64)
+        closest = self.waypoint_manager.search_closest(player_pos["pos"], player_pos["dimension"], self.config.distance.nearby)
         if closest:
             server.say(RTextList(rtr("command.player_pos.closest", distance="%.1f"%closest[1]), RTextWaypointSimple(closest[0], self.waypoint_manager.get_linked_waypoint_data(closest[0]))))
 
