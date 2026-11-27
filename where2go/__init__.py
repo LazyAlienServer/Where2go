@@ -1,5 +1,6 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple, EditStatus
+from where2go.utils.waypoints.rtext_utils import RTextEditButton
 from where2go.utils.waypoints.waypoint import parse_dimension, parse_color, is_valid_label
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData
@@ -257,13 +258,22 @@ class Proxy:
 
     def info(self, source: CommandSource, context: CommandContext):
         id = context["id"]
-        waypoint = self.waypoint_manager.search_id(id)
-        if not waypoint:
+        data = self.waypoint_manager.search_id(id)
+        if not data:
             source.reply(rtr("command.info.nodata"))
             return
-        source.reply(rtr("command.info.show", id=waypoint["id"], creator=waypoint["creator"], create_time=waypoint["create_time"], **waypoint["waypoint"].to_dict()))
-        if waypoint.get("editor"):
-            source.reply(rtr("command.info.edited", editor=waypoint["editor"], edit_time=waypoint["edit_time"]))
+        waypoint = data["waypoint"]
+        edit_command = f"{self.prefix} edit {data['id']}"
+        pos_command = f"{edit_command} pos {' '.join(map(str, waypoint.pos))} {waypoint.dimension}"
+        source.reply(rtr("command.info.id", id=data["id"]))
+        source.reply(rtr("command.info.created", creator=data["creator"], create_time=data["create_time"]))
+        if data.get("editor"):
+            source.reply(rtr("command.info.edited", editor=data["editor"], edit_time=data["edit_time"]))
+        source.reply(RTextList(rtr("command.info.name", name=waypoint.name), " ", RTextEditButton(f"{edit_command} name {waypoint.name}")))
+        source.reply(RTextList(rtr("command.info.title", title=waypoint.title), " ", RTextEditButton(f"{edit_command} title {waypoint.title}")))
+        source.reply(RTextList(rtr("command.info.color", color=waypoint.color), " ", RTextEditButton(f"{edit_command} color {waypoint.color}")))
+        source.reply(RTextList(rtr("command.info.dimension", dimension=waypoint.dimension), " ", RTextEditButton(pos_command)))
+        source.reply(RTextList(rtr("command.info.pos", pos=waypoint.pos), " ", RTextEditButton(pos_command)))
     
 
     @new_thread(f"{PLUGIN_ID}-player_pos")

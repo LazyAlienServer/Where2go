@@ -11,9 +11,9 @@ NETHER_SCALE = 8
 
 class RTextButton(RText):
 
-    def __init__(self, button_text: str, button_color: RColor, click_command: str, hover_text: RTextBase):
+    def __init__(self, button_text: str, button_color: RColor, click_command: str, hover_text: RTextBase, click_action: RAction = RAction.run_command):
         super().__init__(button_text, color=button_color)
-        self.c(RAction.run_command, click_command).h(hover_text)
+        self.c(click_action, click_command).h(hover_text)
 
 
 class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
@@ -62,6 +62,13 @@ class RTextLinkButton(RTextButton): # for linking two waypoints
         click_command = f"{command_prefix} link {id1} {id2}"
         hover_text = rtr("waypoints.display.hover_text.link", id=id1, target_id=id2).set_color(RColor.aqua)
         super().__init__("[+⇄]", button_color, click_command, hover_text)
+
+
+class RTextEditButton(RTextButton): # for filling an edit command into the chat bar
+
+    def __init__(self, command: str):
+        hover_text = rtr("waypoints.display.hover_text.edit")
+        super().__init__("[✎]", RColor.gray, command, hover_text, RAction.suggest_command)
 
 
 class RTextWaypoint(RTextList):
