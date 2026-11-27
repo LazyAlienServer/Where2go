@@ -1,0 +1,157 @@
+# Where2go
+
+[简体中文](README.md) | English
+
+A powerful location plugin for MCDReforged: share waypoints, look up player positions, and more.
+
+# Requirements
+
+**Python**
+
+- `Python >= 3.10`
+
+**MCDR**
+
+- `MCDReforged >= 2.8.0`
+
+**MCDR plugins**
+
+- [MinecraftDataAPI](https://github.com/Fallen-Breath/MinecraftDataAPI)
+
+# Features
+
+*All commands in this README use the default config. The command prefixes can be changed in the config file.*
+
+## Shared waypoints
+
+When a player shares a waypoint in Xaero's Minimap, the plugin **detects it automatically**. Click the `[+]` after the temporary waypoint to add it.
+
+`!!wp add <x> <y> <z> <dimension> <name> [title] [color]`
+
+Adds a waypoint named `name` at `(x, y, z)` in the `dimension` dimension. For vanilla dimensions, `dimension` can be `overworld`, `the_nether` and `the_end`, or `o`, `n` and `e` for short. For other dimensions, see [dimension.json](#dimensionjson).
+
+`title` and `color` are optional. When omitted, the title is the first character of the name and the color is random. `color` is a single character from `0-9` or `a-f`. Quote the name or title if it contains spaces, e.g. `!!wp add 0 64 0 o "My Base" MB c`.
+
+If another waypoint exists within 32m, the plugin asks before adding, to avoid duplicates. To add it anyway, click "Force add?" in the prompt, or use `!!wp forceadd` with the same arguments. A waypoint at exactly the same coordinates cannot be added.
+
+`!!wp addhere <name>` Adds your current position as a waypoint named `name`
+
+`!!wp edit <id> name <name>` Renames a waypoint
+
+`!!wp edit <id> title <title>` Changes the title of a waypoint
+
+`!!wp edit <id> color <color>` Changes the color of a waypoint. `color` is a single character from `0-9` or `a-f`
+
+`!!wp edit <id> pos <x> <y> <z> [dimension]` Moves a waypoint. `dimension` is optional; when omitted, the dimension stays the same
+
+Notes:
+
+- Names and titles cannot contain `:`;
+- The new coordinates cannot be exactly the same as another waypoint in the same dimension;
+- Edited waypoints keep their links.
+
+For an edited waypoint, `!!wp info` shows who edited it last and when.
+
+`!!wp remove <id>` Removes a waypoint
+
+`!!wp link <id> <target_id>` Links two waypoints, e.g. the two sides of a Nether portal, or both ends of an End gateway. A linked waypoint shows its link target in the other dimension whenever it is displayed
+
+`!!wp unlink <id>` Removes the link of a waypoint
+
+`!!wp autolink [page]` Finds suitable link targets for waypoints that are not linked yet
+
+`!!wp list [page]` Lists all waypoints. `page` is optional and defaults to `1`
+
+`!!wp search <name>` Searches waypoints by name
+
+`!!wp info <id>` Shows the details of the waypoint with this id. Click the `[✎]` after an item to fill in the command that edits it
+
+## Better !!here and !!vris
+
+`!!here` Broadcasts your position. If there is a waypoint within 100m, it is shown as a "nearby waypoint" as well
+
+`!!vris <player>` Shows the position of `player`. If there is a waypoint within 100m of that player, it is shown as a "nearby waypoint" as well
+
+This tells you at a glance where a player is, e.g. next to the all-items storage. It can also help you find the Nether portal closest to a player.
+
+## Smarter queries
+
+Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. To use an English phrase instead, change `fastsearch_regex` (see below).
+
+## Showcase
+
+![show](show_en_us.svg)
+
+## Config
+
+### xaero
+
+**click_event_format** `str`, `list`
+
+- Style of the button that adds a waypoint to Xaero's Minimap. Options:
+  + `"old"`: a gold `[+X]`, for Xaero's Minimap v24.x and below.
+  + `"new"`: a yellow `[+X]`, for Xaero's Minimap v25.x and above.
+  + A list, e.g. `["old", "new"]`: shows `[+X] (gold) [+X] (yellow)`. The first button adds the waypoint in old versions of Xaero, the second in new versions.
+- **[Note]** Clients must install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod
+
+### command
+
+**waypoints** `str`
+- Prefix of the waypoint commands
+
+**whereis** `str`
+- Prefix of the command that shows a player's position
+
+**here** `str`
+- Command that broadcasts your own position
+
+**fastsearch_regex** `str`
+- Regex of the quick query. To support English, change it to something like `[wW]here ((is)|(are)|(r)) (?P<name>\w+)\??`
+
+**fastsearch_prompt** `str`
+- Help text of the quick query shown in MCDR's `!!help`
+
+### player_api
+
+Settings for getting player positions and recognizing command output. Most servers do not need to change them.
+
+### dimension.json
+
+Dimensions are configured in `config/where2go/dimension.json`. The file is generated on the first load with the Overworld, the Nether and the End.
+
+To add a dimension, add an entry to the file, e.g.:
+
+```jsonc
+"7": {
+    "prefix": "twilightforest:",
+    "dimension": "twilight_forest",
+    "alias": ["tf"],
+    "color": {"title": "dark_aqua", "pos": "#55FFFF"},
+    "translation": {"zh_cn": "暮色森林", "en_us": "Twilight Forest"}
+}
+```
+
+The key is the integer id of the dimension. Vanilla dimensions are `0` for the Overworld, `-1` for the Nether and `1` for the End. `prefix` is usually the mod ID, `dimension` is the dimension name, and `prefix` + `dimension` is the full dimension name.
+
+**prefix** `str`
+- Namespace prefix of the dimension. Defaults to `minecraft:`
+
+**dimension** `str`
+- Name of the dimension. Waypoints are saved with this name. It cannot be empty or the same as another dimension
+
+**alias** `list`
+- Aliases of the dimension. The `dimension` argument of `add` and `edit` accepts an alias, the dimension name, or the full dimension name
+
+**color** `dict`
+- `title` is the color of the dimension name, `pos` the color of the coordinates. Either a Minecraft color name (e.g. `dark_green`) or `#RRGGBB`
+
+**translation** `dict`
+- Dimension name shown in each language, e.g. `zh_cn`, `en_us`
+
+If the file is invalid, the plugin fails to load; fix it according to the error in the console. The plugin never overwrites this file.
+
+# ToDo
+
+- [x] Link waypoints in the Overworld and the Nether
+- [x] `!!wp add here/<player>` to add a player's position as a waypoint
+- [x] `!!wp edit` to edit waypoints
