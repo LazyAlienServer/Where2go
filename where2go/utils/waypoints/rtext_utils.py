@@ -18,9 +18,9 @@ def _quote(text: str) -> str:
 
 
 def add_command(command_prefix: str, waypoint: Waypoint, force: bool = False) -> str:
-    '''The addpos (or forceaddpos) command that recreates the waypoint'''
+    '''The add (or forceadd) command that recreates the waypoint'''
     x, y, z = waypoint.pos
-    literal = "forceaddpos" if force else "addpos"
+    literal = "forceadd" if force else "add"
     return f"{command_prefix} {literal} {x} {y} {z} {waypoint.dimension} {_quote(waypoint.name)} {_quote(waypoint.title)} {waypoint.color}"
 
 

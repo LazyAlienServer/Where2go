@@ -42,7 +42,7 @@ class Proxy:
         builder.command(f"{prefix} help", self.help_msg)
         for key in help_dict.keys():
             builder.command(f"{prefix} {key}", lambda source, context: source.reply(help_msg(prefix, key)))
-        builder.arg('pos_x', Integer) # wp addpos
+        builder.arg('pos_x', Integer) # wp add
         builder.arg('pos_y', Integer)
         builder.arg('pos_z', Integer)
         builder.arg('dimension', Text)
@@ -50,7 +50,7 @@ class Proxy:
         builder.arg("waypoint_name", QuotableText)
         builder.arg("waypoint_title", QuotableText)
         builder.arg("waypoint_color", Text)
-        for literal, force in (("addpos", False), ("forceaddpos", True)):
+        for literal, force in (("add", False), ("forceadd", True)):
             builder.command(f"{prefix} {literal}", lambda source, context, literal=literal: source.reply(help_msg(literal, prefix)))
             for args in ("<waypoint_name>", "<waypoint_name> <waypoint_title>", "<waypoint_name> <waypoint_title> <waypoint_color>"):
                 builder.command(f"{prefix} {literal} <pos_x> <pos_y> <pos_z> <dimension> {args}", lambda source, context, force=force: self.add(source, context, force=force, from_pos=True))
