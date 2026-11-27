@@ -56,19 +56,29 @@ def _parse_color(value: str) -> RColor:
 class DimensionRegistry:
     '''Dimensions keyed by the name stored in waypoints (Dimension.dimension, without prefix)
 
-Raises ValueError on a non-integer id, an empty or duplicate name, or an invalid color'''
+Raises ValueError on a non-integer or duplicate id, an empty name, an invalid color, or a name, prefixed name
+or alias used by more than one dimension'''
 
     def __init__(self, dimensions: Dict[str, Dimension]) -> None:
         self._by_id: Dict[int, Dimension] = {}
         self._by_name: Dict[str, Dimension] = {}
+        self._by_full_name: Dict[str, Dimension] = {}
+        self._by_input: Dict[str, Dimension] = {} # every text parse() accepts
         self._colors: Dict[str, Tuple[RColor, RColor]] = {}
         for key, dimension in dimensions.items():
             if not dimension.dimension:
                 raise ValueError(f"Dimension '{key}' has an empty name")
-            if dimension.dimension in self._by_name:
-                raise ValueError(f"Duplicate dimension '{dimension.dimension}'")
-            self._by_id[int(key)] = dimension
+            id = int(key)
+            if id in self._by_id:
+                raise ValueError(f"Duplicate dimension id {id}")
+            full_name = dimension.prefix + dimension.dimension
+            for text in {dimension.dimension, full_name, *dimension.alias}:
+                if text in self._by_input:
+                    raise ValueError(f"'{text}' of dimension '{dimension.dimension}' is already used by dimension '{self._by_input[text].dimension}'")
+                self._by_input[text] = dimension
+            self._by_id[id] = dimension
             self._by_name[dimension.dimension] = dimension
+            self._by_full_name[full_name] = dimension
             self._colors[dimension.dimension] = (_parse_color(dimension.color.title), _parse_color(dimension.color.pos))
 
     @classmethod
@@ -77,12 +87,7 @@ Raises ValueError on a non-integer id, an empty or duplicate name, or an invalid
 
     def get(self, name: str) -> Optional[Dimension]:
         '''Look up a dimension by its stored name, also accepting the prefixed name'''
-        if name in self._by_name:
-            return self._by_name[name]
-        for dimension in self._by_name.values():
-            if dimension.prefix + dimension.dimension == name:
-                return dimension
-        return None
+        return self._by_name.get(name) or self._by_full_name.get(name)
 
     def colors(self, dimension: Dimension) -> Tuple[RColor, RColor]:
         '''(title color, pos color) of a dimension returned by get()'''
@@ -95,10 +100,8 @@ Raises ValueError on a non-integer id, an empty or duplicate name, or an invalid
 
     def parse(self, text: str) -> Optional[str]:
         '''Parse user input (an alias, the name or the prefixed name) to a stored name, None if invalid'''
-        for dimension in self._by_name.values():
-            if text in dimension.alias or text == dimension.dimension or text == dimension.prefix + dimension.dimension:
-                return dimension.dimension
-        return None
+        dimension = self._by_input.get(text)
+        return dimension.dimension if dimension else None
 
     def translations(self) -> Dict[str, Dict[str, str]]:
         '''Translation mappings for PluginServerInterface.register_translation, keyed by language'''
