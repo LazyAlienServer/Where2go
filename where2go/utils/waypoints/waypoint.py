@@ -78,5 +78,7 @@ color : int | str
         return Waypoint((int(x), int(y), int(z)), dimension, name, title, int(color) if color else None)
     
 
-    def get_xaero_waypoint(self, dimensions_map = {"overworld": "Internal-overworld", "the_nether": "Internal-the-nether", "the_end": "Internal-the-end"}):
-        return f"xaero-waypoint:{self.name}:{self.title}:{':'.join(map(str,self.pos))}:{FORMATTING_CODES.index(self.color)}:false:0:{dimensions_map[self.dimension]}"
+    def get_xaero_waypoint(self):
+        # Inverse of the dimension parsing in transform_xaero_waypoint, also covering non-vanilla dimensions
+        dimension = "Internal-" + self.dimension.replace("_", "-")
+        return f"xaero-waypoint:{self.name}:{self.title}:{':'.join(map(str,self.pos))}:{FORMATTING_CODES.index(self.color)}:false:0:{dimension}"
