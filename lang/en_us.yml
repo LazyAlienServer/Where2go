@@ -53,7 +53,7 @@ where2go:
         §e{creator} §fcreated at §b{create_time}
         §eName §f{name}
         §eTitle §f{title}
-        §eColot §{color}{color}
+        §eColor §{color}{color}
         §eDimension §f{dimension}
         §ePosition §f{pos}
     player_pos:
@@ -64,7 +64,7 @@ where2go:
   
   help:
     wp: A powerful tool for sharing coordinates
-    add: After you §dshared your waypoint §fin §eXaero's Map, this plugin will detect it automatically, click the §a[+]§f on the right to add this wapoint
+    add: After you §dshared your waypoint §fin §eXaero's Map, this plugin will detect it automatically, click the §a[+]§f on the right to add this waypoint
     forceadd: Forcibly add a waypoint
     addpos: Add waypoint from the input coordinates, where §edimension§f can be §do§f(overworld), §dn§f(the_nether) or §de§f(the_end)
     addhere: Add your current location as a waypoint.
