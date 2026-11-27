@@ -1,7 +1,7 @@
 from .waypoint import Waypoint
 from mcdreforged.api.all import PluginServerInterface
 from typing import List, Union, Tuple, Optional, Literal, Dict
-import time, datetime, difflib, os, json, threading, functools
+import time, datetime, difflib, os, json, threading, functools, secrets, string
 from copy import deepcopy
 from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.waypoints.rtext_utils import RTextWaypoint, RTextWaypointSimple, RTextWaypointError
@@ -63,15 +63,12 @@ class WaypointManager:
     
 
     def _gen_id(self) -> str:
-        int_string = int(time.time()*100)
-        id_map = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-        id = ""
-        length = len(id_map)
-        while int_string > length:
-            id = id_map[int_string%length] + id
-            int_string = int_string//length
-        id = id_map[int_string] + id
-        return id
+        id_chars = string.digits + string.ascii_letters
+        existing_ids = {data["id"] for data in self.data}
+        while True:
+            id = "".join(secrets.choice(id_chars) for _ in range(6))
+            if id not in existing_ids:
+                return id
 
 
     @_synchronized
