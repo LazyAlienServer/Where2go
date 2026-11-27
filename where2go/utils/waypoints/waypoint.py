@@ -91,6 +91,6 @@ def parse_dimension(text: str) -> Optional[str]:
     if text in DIMENSION_ALIASES:
         return DIMENSION_ALIASES[text]
     for dim in VANILLA_DIMENSIONS:
-        if dim == text or dim == "minecraft:" + text:
+        if dim == text or "minecraft:" + dim == text:
             return dim
     return None
