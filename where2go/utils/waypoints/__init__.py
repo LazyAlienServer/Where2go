@@ -200,7 +200,7 @@ class WaypointManager:
             waypoint1 = data1["waypoint"]
             candidates[data1["id"]] = []
             for j, data2 in enumerate(self.data):
-                if i >= j:
+                if i >= j or data2.get("link", None):
                     continue
                 waypoint2 = data2["waypoint"]
                 if self.is_nether_portal(waypoint1, waypoint2):
