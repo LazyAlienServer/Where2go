@@ -1,7 +1,8 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointError, RTextWaypointSimple, EditStatus
 from where2go.utils.waypoints.rtext_utils import RTextEditButton
-from where2go.utils.waypoints.waypoint import parse_dimension, parse_color, is_valid_label
+from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
+from where2go.utils.dimensions import DimensionRegistry, DEFAULT_DIMENSIONS
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.api import PlayerAPI
@@ -16,11 +17,14 @@ class Proxy:
     def __init__(self, server: PluginServerInterface) -> None:
         self.config : CONFIG = server.load_config_simple("config.json", target_class=CONFIG)
         self.waypoint_manager : WaypointManager = WaypointManager(server)
-        self.api = PlayerAPI(self.config.player_api)
+        self.dimensions = DimensionRegistry.from_dict(DEFAULT_DIMENSIONS)
+        for language, mapping in self.dimensions.translations().items():
+            server.register_translation(language, mapping)
+        self.api = PlayerAPI(self.config.player_api, self.dimensions)
         prefix = self.config.command.waypoints
         self.prefix = prefix
         self._register_commands(server, prefix)
-        RTextWaypoint.configure(prefix, self.config.xaero.click_event_format)
+        RTextWaypoint.configure(prefix, self.config.xaero.click_event_format, self.dimensions)
     
 
     def _register_commands(self, server: PluginServerInterface, prefix: str):
@@ -94,7 +98,7 @@ class Proxy:
     @new_thread(f"{PLUGIN_ID}-add")
     def add(self, source: CommandSource, context: CommandContext, force=False, from_pos = False, from_here = False):
         if from_pos:
-            dimension = parse_dimension(context["dimension"])
+            dimension = self.dimensions.parse(context["dimension"])
             if dimension is None:
                 source.reply(rtr("command.add.fail.dimension_invalid"))
                 return
@@ -135,7 +139,7 @@ class Proxy:
 
     def edit(self, source: CommandSource, context: CommandContext, **changes):
         if "dimension" in changes:
-            dimension = parse_dimension(changes["dimension"])
+            dimension = self.dimensions.parse(changes["dimension"])
             if dimension is None:
                 source.reply(rtr("command.edit.fail.dimension_invalid"))
                 return

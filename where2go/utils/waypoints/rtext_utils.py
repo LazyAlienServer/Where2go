@@ -1,7 +1,8 @@
 from mcdreforged.api.all import RText, RTextBase, RTextList, RColor, RAction, RTextTranslation, RStyle
 from where2go.utils.waypoints.waypoint import Waypoint
 from where2go.utils.display_utils import rtr
-from where2go.utils.waypoints.constants import FORMATTING_CODES, VANILLA_DIMENSIONS
+from where2go.utils.waypoints.constants import FORMATTING_CODES
+from where2go.utils.dimensions import DimensionRegistry, DEFAULT_DIMENSIONS
 from where2go.utils.waypoints.types import ClickEventFormat, ClickEventStyleParameter, WaypointData
 from typing import Union, Literal, Optional, List
 
@@ -75,14 +76,17 @@ class RTextWaypoint(RTextList):
 
     _command_prefix: str = "!!wp"
     _click_event_format: ClickEventFormat = "old"
+    _dimensions: DimensionRegistry = DimensionRegistry.from_dict(DEFAULT_DIMENSIONS)
 
     @staticmethod
     def configure(
             command_prefix: str,
-            click_event_format: ClickEventFormat
+            click_event_format: ClickEventFormat,
+            dimensions: DimensionRegistry
         ):
         RTextWaypoint._command_prefix = command_prefix
         RTextWaypoint._click_event_format = click_event_format
+        RTextWaypoint._dimensions = dimensions
 
     def __init__(
             self,
@@ -127,12 +131,14 @@ class RTextWaypoint(RTextList):
             return title.h(rtr("waypoints.display.link", id=id, target_id=linked_id))
         return title.h(rtr("waypoints.display.id", id=id))
 
-    def _pos_text(self) -> str:
+    def _pos_text(self) -> RTextBase:
         x, y, z = self.waypoint.pos
-        dimension = self.waypoint.dimension
-        if dimension in VANILLA_DIMENSIONS:
-            return rtr(f"waypoints.display.pos.{dimension}", x=x, y=y, z=z)
-        return rtr("waypoints.display.pos.other", dimension=dimension, x=x, y=y, z=z)
+        dimension = RTextWaypoint._dimensions.get(self.waypoint.dimension)
+        if dimension is None:
+            return rtr("waypoints.display.pos.other", dimension=self.waypoint.dimension, x=x, y=y, z=z)
+        title_color, pos_color = RTextWaypoint._dimensions.colors(dimension)
+        title = rtr(f"dimension.{dimension.dimension}") if dimension.translation else RText(dimension.dimension)
+        return RTextList(title.set_color(title_color), " ", RText(f"[{x}, {y}, {z}]", color=pos_color))
     
     def _xaero_click_button(self, style: ClickEventStyleParameter = "default") -> Union[RText, RTextList]:
         style = RTextWaypoint._click_event_format if style == "default" else style

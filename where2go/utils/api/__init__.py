@@ -3,6 +3,7 @@ from threading import Event
 from typing import TypedDict, List, Union, Tuple, Optional
 import re
 from where2go.config import PLAYER_API_CONFIG
+from where2go.utils.dimensions import DimensionRegistry
 from minecraft_data_api import get_player_coordinate, get_player_dimension, get_server_player_list
 
 
@@ -10,18 +11,13 @@ class PlayerPos(TypedDict):
     pos: Tuple[int, int, int]
     dimension: str
 
-DIM = {
-    -1: "the_nether",
-    0: "overworld",
-    1: "the_end"
-}
-
 class PlayerAPI:
 
-    def __init__(self, config: PLAYER_API_CONFIG) -> None:
+    def __init__(self, config: PLAYER_API_CONFIG, dimensions: DimensionRegistry) -> None:
         self.player_pos: dict = {}
         self.player_list: dict = {}
         self.config = config
+        self.dimensions = dimensions
 
     def get_player_pos(self, player: str, timeout: int = 5) -> Optional[PlayerPos]:
         try:
@@ -29,8 +25,7 @@ class PlayerAPI:
             dimension = get_player_dimension(player)
         except ValueError: # MinecraftDataAPI raises when the query fails, e.g. the player left
             return None
-        if dimension in DIM.keys():
-            dimension = DIM[dimension]
+        dimension = self.dimensions.from_api(dimension)
         return {
             "pos": (int(pos.x), int(pos.y), int(pos.z)),
             "dimension": dimension

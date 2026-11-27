@@ -2,7 +2,7 @@ import random, re
 from typing import Any, Union, Optional
 from typing import TypedDict
 from mcdreforged.api.all import ServerInterface
-from where2go.utils.waypoints.constants import FORMATTING_CODES, VANILLA_DIMENSIONS
+from where2go.utils.waypoints.constants import FORMATTING_CODES
 
 class WaypointDict(TypedDict):
     pos: tuple
@@ -87,18 +87,6 @@ color : int | str
         # Inverse of the dimension parsing in transform_xaero_waypoint, also covering non-vanilla dimensions
         dimension = "Internal-" + self.dimension.replace("_", "-")
         return f"xaero-waypoint:{self.name}:{self.title}:{':'.join(map(str,self.pos))}:{FORMATTING_CODES.index(self.color)}:false:0:{dimension}"
-
-
-DIMENSION_ALIASES = {"o": "overworld", "n": "the_nether", "e": "the_end"}
-
-def parse_dimension(text: str) -> Optional[str]:
-    '''Parse a vanilla dimension from user input (an alias in DIMENSION_ALIASES or a dimension name), None if invalid'''
-    if text in DIMENSION_ALIASES:
-        return DIMENSION_ALIASES[text]
-    for dim in VANILLA_DIMENSIONS:
-        if dim == text or "minecraft:" + dim == text:
-            return dim
-    return None
 
 
 def is_valid_label(text: str) -> bool:
