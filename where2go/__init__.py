@@ -1,6 +1,6 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointSimple, EditStatus
-from where2go.utils.waypoints.rtext_utils import RTextEditButton, add_command
+from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, add_command
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
 from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
@@ -71,6 +71,7 @@ class Proxy:
         builder.command(f"{prefix} edit <id>", self.info)
         builder.command(f"{prefix} edit <id> name <new_name>", lambda source, context: self.edit(source, context, name=context["new_name"]))
         builder.command(f"{prefix} edit <id> title <new_title>", lambda source, context: self.edit(source, context, title=context["new_title"]))
+        builder.command(f"{prefix} edit <id> color", self.color_panel)
         builder.command(f"{prefix} edit <id> color <new_color>", lambda source, context: self.edit(source, context, color=context["new_color"]))
         builder.command(f"{prefix} edit <id> pos <pos_x> <pos_y> <pos_z>", lambda source, context: self.edit(source, context, pos=(context["pos_x"], context["pos_y"], context["pos_z"])))
         builder.command(f"{prefix} edit <id> pos <pos_x> <pos_y> <pos_z> <dimension>", lambda source, context: self.edit(source, context, pos=(context["pos_x"], context["pos_y"], context["pos_z"]), dimension=context["dimension"]))
@@ -184,6 +185,14 @@ class Proxy:
                     if previous[field] != current[field]:
                         source.reply(rtr("command.edit.change", field=rtr(f"command.edit.field.{field}"), old=_format_edit_value(field, previous[field]), new=_format_edit_value(field, current[field])))
                 source.reply(RTextWaypointSimple(result.data, self.waypoint_manager.get_linked_waypoint_data(result.data)))
+
+
+    def color_panel(self, source: CommandSource, context: CommandContext):
+        data = self.waypoint_manager.search_id(context["id"])
+        if not data:
+            source.reply(rtr("command.edit.fail.waypoint_notexist"))
+            return
+        source.reply(RTextColorPanel(f"{self.prefix} edit {data['id']} color"))
             
     
     def remove(self, source: CommandSource, context: CommandContext):
@@ -292,7 +301,7 @@ class Proxy:
             source.reply(rtr("command.info.edited", editor=data["editor"], edit_time=data["edit_time"]))
         source.reply(RTextList(rtr("command.info.name", name=waypoint.name), " ", RTextEditButton(f"{edit_command} name {waypoint.name}")))
         source.reply(RTextList(rtr("command.info.title", title=waypoint.title), " ", RTextEditButton(f"{edit_command} title {waypoint.title}")))
-        source.reply(RTextList(rtr("command.info.color", color=waypoint.color), " ", RTextEditButton(f"{edit_command} color {waypoint.color}")))
+        source.reply(RTextList(rtr("command.info.color", color=waypoint.color), " ", RTextColorPanelButton(f"{edit_command} color")))
         source.reply(RTextList(rtr("command.info.dimension", dimension=waypoint.dimension), " ", RTextEditButton(pos_command)))
         source.reply(RTextList(rtr("command.info.pos", pos=waypoint.pos), " ", RTextEditButton(pos_command)))
     

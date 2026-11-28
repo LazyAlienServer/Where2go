@@ -12,6 +12,8 @@ where2go:
         temporary: 将临时坐标点添加至共享
         link: §b建立坐标点连接 §eID§7:§f{id} §b⇆ §eID§7:§f{target_id}
         edit: §7点击修改
+        color_panel: §7点击选择颜色
+        color_option: §7点击把颜色改为 §{color}{color}
         info: §7点击查看详情
       default_title: §e@§f
       temporary: §e# §7(临时坐标点)§f
@@ -48,6 +50,7 @@ where2go:
     edit:
       success: 坐标点§a修改成功§f §eID§7:§f{id}
       change: "§e{field} §7{old}§f → §a{new}"
+      color_panel: "§e选择颜色 "
       field:
         name: 名称
         title: 标题
@@ -126,7 +129,7 @@ where2go:
         name: '§ename§f 为坐标点名称，含空格时用 §d"§f 括起来；不能包含 §d:§f'
       edit:
         label: '§dname §e<name>§f、§dtitle §e<title>§f：修改名称、标题，可以包含空格'
-        color: '§dcolor §e<color>§f：修改颜色，为 §d0-9§f 或 §da-f§f 中的一个字符'
+        color: '§dcolor §e<color>§f：修改颜色，为 §d0-9§f 或 §da-f§f 中的一个字符；省略 §ecolor§f 时显示颜色面板'
         pos: '§dpos §e<x> <y> <z> [dimension]§f：修改坐标，省略 §edimension§f 时维度不变'
         info: '在 §e{prefix} info§f 中点击 §7[✎]§f，可以快速填入修改指令'
       link:

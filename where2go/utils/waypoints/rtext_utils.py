@@ -86,6 +86,23 @@ class RTextEditButton(RTextButton): # for filling an edit command into the chat 
         super().__init__("[✎]", RColor.gray, command, hover_text, RAction.suggest_command)
 
 
+class RTextColorPanelButton(RTextButton): # for opening the color panel
+
+    def __init__(self, command: str):
+        hover_text = rtr("waypoints.display.hover_text.color_panel")
+        super().__init__("[✎]", RColor.gray, command, hover_text)
+
+
+class RTextColorPanel(RTextList): # one swatch per formatting code, each running `<edit_command> <code>`
+
+    def __init__(self, edit_command: str):
+        swatches = [
+            RText(f"§{code}■■").c(RAction.run_command, f"{edit_command} {code}").h(rtr("waypoints.display.hover_text.color_option", color=code))
+            for code in FORMATTING_CODES
+        ]
+        super().__init__(rtr("command.edit.color_panel"), *swatches)
+
+
 class RTextWaypoint(RTextList):
 
     _command_prefix: str = "!!wp"

@@ -12,6 +12,8 @@ where2go:
         temporary: Add a temporary waypoint to sharing waypoints
         link: §bLink waypoints §eID§7:§f{id} §b⇆ §eID§7:§f{target_id}
         edit: §7Click to edit
+        color_panel: §7Click to choose a color
+        color_option: §7Click to change the color to §{color}{color}
         info: §7Click to show details
       default_title: §e@§f
       temporary: §e# §7(temporary)§f
@@ -48,6 +50,7 @@ where2go:
     edit:
       success: "§aSuccessfully edited§f waypoint §eID§7:§f{id}"
       change: "§e{field} §7{old}§f → §a{new}"
+      color_panel: "§eChoose a color "
       field:
         name: Name
         title: Title
@@ -113,7 +116,7 @@ where2go:
         name: '§ename§f is the waypoint name; quote it with §d"§f if it contains spaces; it cannot contain §d:§f'
       edit:
         label: '§dname §e<name>§f, §dtitle §e<title>§f: change the name or title, spaces allowed'
-        color: '§dcolor §e<color>§f: change the color, a single character of §d0-9§f or §da-f§f'
+        color: '§dcolor §e<color>§f: change the color, a single character of §d0-9§f or §da-f§f; without §ecolor§f, a color panel is shown'
         pos: '§dpos §e<x> <y> <z> [dimension]§f: move the waypoint; the dimension stays the same if omitted'
         info: 'Click §7[✎]§f in §e{prefix} info§f to fill in the edit command'
       link:
