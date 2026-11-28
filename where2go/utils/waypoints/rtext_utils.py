@@ -141,9 +141,9 @@ class RTextWaypoint(RTextList):
         title = rtr("waypoints.display.default_title")
         if not id: # a waypoint with an ID is not temporary
             return title
-        if linked_id:
-            return title.h(rtr("waypoints.display.link", id=id, target_id=linked_id))
-        return title.h(rtr("waypoints.display.id", id=id))
+        hover = rtr("waypoints.display.link", id=id, target_id=linked_id) if linked_id else rtr("waypoints.display.id", id=id)
+        command = f"{RTextWaypoint._command_prefix} info {id}"
+        return title.h(hover, "\n", rtr("waypoints.display.hover_text.info")).c(RAction.run_command, command)
 
     def _pos_text(self) -> RTextBase:
         x, y, z = self.waypoint.pos

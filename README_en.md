@@ -64,7 +64,7 @@ For an edited waypoint, `!!wp info` shows who edited it last and when.
 
 `!!wp search <name>` Searches waypoints by name. `name` can contain spaces
 
-`!!wp info <id>` Shows the details of the waypoint with this id. Click the `[✎]` after an item to fill in the command that edits it
+`!!wp info <id>` Shows the details of the waypoint with this id. Click the `[✎]` after an item to fill in the command that edits it. Hover over the `@` before a waypoint to see its id; click the `@` to show the details directly
 
 ## Better !!here and !!vris
 

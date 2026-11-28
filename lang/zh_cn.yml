@@ -12,6 +12,7 @@ where2go:
         temporary: 将临时坐标点添加至共享
         link: §b建立坐标点连接 §eID§7:§f{id} §b⇆ §eID§7:§f{target_id}
         edit: §7点击修改
+        info: §7点击查看详情
       default_title: §e@§f
       temporary: §e# §7(临时坐标点)§f
       id: §eID§7:§f{id}
@@ -110,7 +111,7 @@ where2go:
     whereis: 查询玩家的位置
     click_detail: §7点击查看详细用法
     detail:
-      id: '鼠标悬停在坐标点前的 §e@§f 上，可以查看坐标点 §eID§f'
+      id: '鼠标悬停在坐标点前的 §e@§f 上，可以查看坐标点 §eID§f；点击可以查看坐标点详情'
       add:
         dimension: '§edimension§f 可以是 §do§f（主世界）、§dn§f（下界）、§de§f（末地），或 dimension.json 中配置的维度名、别名'
         optional: '§etitle§f 省略时取名称的第一个字符；§ecolor§f 为 §d0-9§f 或 §da-f§f 中的一个字符，省略时随机'

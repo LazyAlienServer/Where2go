@@ -12,6 +12,7 @@ where2go:
         temporary: Add a temporary waypoint to sharing waypoints
         link: §bLink waypoints §eID§7:§f{id} §b⇆ §eID§7:§f{target_id}
         edit: §7Click to edit
+        info: §7Click to show details
       default_title: §e@§f
       temporary: §e# §7(temporary)§f
       id: "§eID§7:§f{id}"
@@ -97,7 +98,7 @@ where2go:
     whereis: Show a player's position
     click_detail: §7Click for detailed usage
     detail:
-      id: 'Hover over the §e@§f before a waypoint to see its §eID§f'
+      id: 'Hover over the §e@§f before a waypoint to see its §eID§f; click it to show the details'
       add:
         dimension: '§edimension§f: §do§f (the Overworld), §dn§f (the Nether), §de§f (the End), or a dimension name or alias configured in dimension.json'
         optional: '§etitle§f defaults to the first character of the name; §ecolor§f is a single character of §d0-9§f or §da-f§f, random if omitted'
