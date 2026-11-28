@@ -75,7 +75,7 @@ where2go:
       name: §e名称 §f{name}
       title: §e标题 §f{title}
       color: §e颜色 §{color}{color}
-      dimension: §e维度 §f{dimension}
+      dimension: §e维度
       pos: §e坐标 §f{pos}
     player_pos:
       nodata: 该玩家不存在

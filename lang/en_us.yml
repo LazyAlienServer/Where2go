@@ -75,7 +75,7 @@ where2go:
       name: §eName §f{name}
       title: §eTitle §f{title}
       color: §eColor §{color}{color}
-      dimension: §eDimension §f{dimension}
+      dimension: §eDimension
       pos: §ePosition §f{pos}
     player_pos:
       nodata: This player does not exist!

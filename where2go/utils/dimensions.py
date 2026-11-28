@@ -24,21 +24,21 @@ DEFAULT_DIMENSIONS = {
         "dimension": "overworld",
         "alias": ["o"],
         "color": {"title": "dark_green", "pos": "green"},
-        "translation": {"zh_cn": "主世界", "en_us": "overworld"}
+        "translation": {"zh_cn": "主世界", "en_us": "Overworld"}
     },
     "-1": {
         "prefix": "minecraft:",
         "dimension": "the_nether",
         "alias": ["n"],
         "color": {"title": "dark_red", "pos": "red"},
-        "translation": {"zh_cn": "地狱", "en_us": "the_nether"}
+        "translation": {"zh_cn": "地狱", "en_us": "The Nether"}
     },
     "1": {
         "prefix": "minecraft:",
         "dimension": "the_end",
         "alias": ["e"],
         "color": {"title": "dark_purple", "pos": "light_purple"},
-        "translation": {"zh_cn": "末地", "en_us": "the_end"}
+        "translation": {"zh_cn": "末地", "en_us": "The End"}
     }
 }
 

@@ -1,6 +1,6 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointSimple, EditStatus
-from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, add_command
+from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, add_command, dimension_text
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
 from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
@@ -302,7 +302,7 @@ class Proxy:
         source.reply(RTextList(rtr("command.info.name", name=waypoint.name), " ", RTextEditButton(f"{edit_command} name {waypoint.name}")))
         source.reply(RTextList(rtr("command.info.title", title=waypoint.title), " ", RTextEditButton(f"{edit_command} title {waypoint.title}")))
         source.reply(RTextList(rtr("command.info.color", color=waypoint.color), " ", RTextEditButton(f"{edit_command} color {waypoint.color}"), " ", RTextColorPanelButton(f"{edit_command} color")))
-        source.reply(RTextList(rtr("command.info.dimension", dimension=waypoint.dimension), " ", RTextEditButton(pos_command)))
+        source.reply(RTextList(rtr("command.info.dimension"), " ", dimension_text(self.dimensions, waypoint.dimension, show_name=True), " ", RTextEditButton(pos_command)))
         source.reply(RTextList(rtr("command.info.pos", pos=waypoint.pos), " ", RTextEditButton(pos_command)))
     
 

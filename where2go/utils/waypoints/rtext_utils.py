@@ -24,6 +24,20 @@ def add_command(command_prefix: str, waypoint: Waypoint, force: bool = False) ->
     return f"{command_prefix} {literal} {x} {y} {z} {waypoint.dimension} {_quote(waypoint.name)} {_quote(waypoint.title)} {waypoint.color}"
 
 
+def dimension_text(dimensions: DimensionRegistry, name: str, show_name: bool = False) -> RTextBase:
+    '''Translated name of a dimension in its title color; plain text for an unknown dimension
+
+show_name appends the stored name in gray, only for dimensions that have a translation'''
+    dimension = dimensions.get(name)
+    if dimension is None:
+        return RText(name)
+    title_color, _ = dimensions.colors(dimension)
+    if not dimension.translation:
+        return RText(dimension.dimension, color=title_color)
+    title = rtr(f"dimension.{dimension.dimension}").set_color(title_color)
+    return RTextList(title, RText(f" ({dimension.dimension})", color=RColor.gray)) if show_name else title
+
+
 class RTextButton(RText):
 
     def __init__(self, button_text: str, button_color: RColor, click_command: str, hover_text: RTextBase, click_action: RAction = RAction.run_command):
@@ -167,9 +181,8 @@ class RTextWaypoint(RTextList):
         dimension = RTextWaypoint._dimensions.get(self.waypoint.dimension)
         if dimension is None:
             return rtr("waypoints.display.pos.other", dimension=self.waypoint.dimension, x=x, y=y, z=z)
-        title_color, pos_color = RTextWaypoint._dimensions.colors(dimension)
-        title = rtr(f"dimension.{dimension.dimension}") if dimension.translation else RText(dimension.dimension)
-        return RTextList(title.set_color(title_color), " ", RText(f"[{x}, {y}, {z}]", color=pos_color))
+        _, pos_color = RTextWaypoint._dimensions.colors(dimension)
+        return RTextList(dimension_text(RTextWaypoint._dimensions, self.waypoint.dimension), " ", RText(f"[{x}, {y}, {z}]", color=pos_color))
     
     def _xaero_click_button(self, style: ClickEventStyleParameter = "default") -> Union[RText, RTextList]:
         style = RTextWaypoint._click_event_format if style == "default" else style
