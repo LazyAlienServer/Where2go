@@ -93,18 +93,45 @@ where2go:
     end_prompt: 已经到头了
 
   help:
-    wp: 功能强大的共享坐标点工具
-    add: 从输入坐标添加坐标点, 其中§edimension§f可以是§do§f（overworld，主世界）、§dn§f（the_nether，下界）或§de§f（the_end，末地）。§etitle§f和§ecolor§f（§d0-9§f或§da-f§f）可省略，名称或标题含空格时用§d"§f括起来。在§eXaero地图§f中§d分享坐标点§f后，插件也会自动识别，点击最右侧§a[+]§f即可添加
-    forceadd: 强制添加坐标点，不检查附近是否已有坐标点，参数同§eadd
-    addhere: 将玩家当前位置添加为坐标点
-    edit: 修改坐标点，§dname§f/§dtitle§f/§dcolor§f分别修改名称/标题/颜色（§d0-9§f或§da-f§f），§dpos <x> <y> <z> [dimension]§f修改坐标
-    remove: 移除坐标点，鼠标悬浮在坐标点前的§e'@'§f上即可显示§e坐标点ID§f
-    link: 建立两个坐标点之间的§b连接§f，方便在查看坐标点信息时跳转
-    unlink: 解除两个坐标点之间的§b连接§f
-    autolink: 自动为所有未关联的坐标点寻找合适的连接
-    list: 列出所有§e坐标点§f，按§3<<§f和§3>>§f翻页
-    search: 按名称搜索§e坐标点§f
-    info: 按§e坐标点ID§f查看该坐标点的详细信息
-    fastsearch: 聊天框输入§b{prompt}§f来快速搜索坐标点或玩家
-    here: 广播自己的位置
-    whereis: 查询某玩家的位置
+    wp: 共享坐标点：添加、搜索、连接和修改
+    add: 按坐标添加坐标点
+    forceadd: 忽视距离和重复，强制添加坐标点
+    addhere: 将你当前的位置快捷添加为坐标点
+    edit: 修改坐标点的名称、标题、颜色或坐标
+    remove: 移除坐标点
+    link: 连接两个坐标点
+    unlink: 解除坐标点的连接
+    autolink: 为未连接的坐标点查找可能的连接
+    list: 列出所有坐标点，点击 §3<<§f 和 §3>>§f 翻页
+    search: 按名称搜索坐标点
+    info: 查看坐标点详情
+    fastsearch: 在聊天栏发送 §b{prompt}§f，快速查找坐标点或玩家
+    here: 广播你的位置
+    whereis: 查询玩家的位置
+    click_detail: §7点击查看详细用法
+    detail:
+      id: '鼠标悬停在坐标点前的 §e@§f 上，可以查看坐标点 §eID§f'
+      add:
+        dimension: '§edimension§f 可以是 §do§f（主世界）、§dn§f（下界）、§de§f（末地），或 dimension.json 中配置的维度名、别名'
+        optional: '§etitle§f 省略时取名称的第一个字符；§ecolor§f 为 §d0-9§f 或 §da-f§f 中的一个字符，省略时随机'
+        label: '名称或标题含空格时，用 §d"§f 括起来；不能包含 §d:§f'
+        nearby: '附近已有坐标点时会先提示，确认后点击 §7§n仍要添加§f'
+        xaero: '在 Xaero 地图中分享坐标点后，点击聊天栏中的 §a[+]§f 也能添加'
+      forceadd:
+        args: '参数与 §e{prefix} add§f 相同'
+        exist: '坐标完全相同的坐标点仍然无法添加'
+      addhere:
+        player: '只能由玩家执行'
+        name: '§ename§f 为坐标点名称，不能有空格'
+      edit:
+        label: '§dname §e<name>§f、§dtitle §e<title>§f：修改名称、标题，可以包含空格'
+        color: '§dcolor §e<color>§f：修改颜色，为 §d0-9§f 或 §da-f§f 中的一个字符'
+        pos: '§dpos §e<x> <y> <z> [dimension]§f：修改坐标，省略 §edimension§f 时维度不变'
+        info: '在 §e{prefix} info§f 中点击 §7[✎]§f，可以快速填入修改指令'
+      link:
+        usage: '例如连接下界传送门的两侧，或末地折跃门的两端'
+        display: '显示坐标点时，会一并显示连接的另一端'
+      search:
+        name: '§ename§f 为要搜索的坐标点名称，支持模糊匹配'
+      info:
+        edit: '点击各项后的 §7[✎]§f，可以快速填入修改指令'

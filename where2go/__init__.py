@@ -40,8 +40,6 @@ class Proxy:
         builder = SimpleCommandBuilder()
         builder.command(f"{prefix}", self.help_msg) # wp help
         builder.command(f"{prefix} help", self.help_msg)
-        for key in help_dict.keys():
-            builder.command(f"{prefix} {key}", lambda source, context: source.reply(help_msg(prefix, key)))
         builder.arg('pos_x', Integer) # wp add
         builder.arg('pos_y', Integer)
         builder.arg('pos_z', Integer)
@@ -51,25 +49,25 @@ class Proxy:
         builder.arg("waypoint_title", QuotableText)
         builder.arg("waypoint_color", Text)
         for literal, force in (("add", False), ("forceadd", True)):
-            builder.command(f"{prefix} {literal}", lambda source, context, literal=literal: source.reply(help_msg(literal, prefix)))
+            builder.command(f"{prefix} {literal}", lambda source, context, literal=literal: source.reply(help_msg(literal, prefix, detailed=True)))
             for args in ("<waypoint_name>", "<waypoint_name> <waypoint_title>", "<waypoint_name> <waypoint_title> <waypoint_color>"):
                 builder.command(f"{prefix} {literal} <pos_x> <pos_y> <pos_z> <dimension> {args}", lambda source, context, force=force: self.add(source, context, force=force, from_pos=True))
-        builder.command(f"{prefix} addhere", lambda source, context: source.reply(help_msg("addhere", prefix)))
+        builder.command(f"{prefix} addhere", lambda source, context: source.reply(help_msg("addhere", prefix, detailed=True)))
         builder.command(f"{prefix} addhere <name>", self.add)
         builder.arg("id", Text) # wp remove
-        builder.command(f"{prefix} remove", lambda source, context: source.reply(help_msg("remove", prefix)))
+        builder.command(f"{prefix} remove", lambda source, context: source.reply(help_msg("remove", prefix, detailed=True)))
         builder.command(f"{prefix} remove <id>", self.remove)
         builder.arg("target_id", Text) # wp link
-        builder.command(f"{prefix} link", lambda source, context: source.reply(help_msg("link", prefix)))
+        builder.command(f"{prefix} link", lambda source, context: source.reply(help_msg("link", prefix, detailed=True)))
         builder.command(f"{prefix} link <id> <target_id>", self.link)
-        builder.command(f"{prefix} unlink", lambda source, context: source.reply(help_msg("unlink", prefix)))
+        builder.command(f"{prefix} unlink", lambda source, context: source.reply(help_msg("unlink", prefix, detailed=True)))
         builder.command(f"{prefix} unlink <id>", self.unlink)
-        builder.command(f"{prefix} info", lambda source, context: source.reply(help_msg("info", prefix)))
+        builder.command(f"{prefix} info", lambda source, context: source.reply(help_msg("info", prefix, detailed=True)))
         builder.command(f"{prefix} info <id>", self.info)
         builder.arg("new_name", GreedyText) # wp edit
         builder.arg("new_title", GreedyText)
         builder.arg("new_color", Text)
-        builder.command(f"{prefix} edit", lambda source, context: source.reply(help_msg("edit", prefix)))
+        builder.command(f"{prefix} edit", lambda source, context: source.reply(help_msg("edit", prefix, detailed=True)))
         builder.command(f"{prefix} edit <id>", self.info)
         builder.command(f"{prefix} edit <id> name <new_name>", lambda source, context: self.edit(source, context, name=context["new_name"]))
         builder.command(f"{prefix} edit <id> title <new_title>", lambda source, context: self.edit(source, context, title=context["new_title"]))
@@ -82,7 +80,7 @@ class Proxy:
         builder.command(f"{prefix} autolink", self.autolink) # wp autolink
         builder.command(f"{prefix} autolink <page>", self.autolink)
         builder.arg("keyword", GreedyText) # wp search
-        builder.command(f"{prefix} search", lambda source, context: source.reply(help_msg("search", prefix)))
+        builder.command(f"{prefix} search", lambda source, context: source.reply(help_msg("search", prefix, detailed=True)))
         builder.command(f"{prefix} search <keyword>", self.search)
         here_prefix = self.config.command.here # here
         builder.command(f"{here_prefix}", lambda source, context: self.player_pos(source, context, source.player) if source.is_player else None)

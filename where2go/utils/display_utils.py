@@ -1,24 +1,38 @@
 from mcdreforged.api.all import ServerInterface
 from where2go.constants import PLUGIN_ID
-from mcdreforged.api.all import RTextList, RText, RAction
+from mcdreforged.api.all import RTextList, RText, RAction, RColor
 
 
 def rtr(key, *args, **kwargs):
     return ServerInterface.si().rtr(PLUGIN_ID+"."+key, *args, **kwargs)
 
+# command -> (arguments, keys under help.detail shown by the bare command, e.g. "!!wp add")
 help_dict = {
-    "add": "<pos_x> <pos_y> <pos_z> <dimension> <name> [title] [color]",
-    "forceadd": "<pos_x> <pos_y> <pos_z> <dimension> <name> [title] [color]",
-    "addhere": "<name>",
-    "edit": "<id> <name|title|color|pos> <value>",
-    "remove": "<id>",
-    "link": "<id1> <id2>",
-    "unlink": "<id>",
-    "autolink": "[page]",
-    "list": "[page]",
-    "search": "<name>",
-    "info": "<id>",
+    "add": ("<x> <y> <z> <dimension> <name> [title] [color]", ("add.dimension", "add.optional", "add.label", "add.nearby", "add.xaero")),
+    "forceadd": ("<x> <y> <z> <dimension> <name> [title] [color]", ("forceadd.args", "forceadd.exist")),
+    "addhere": ("<name>", ("addhere.player", "addhere.name")),
+    "edit": ("<id> <name|title|color|pos> <value>", ("edit.label", "edit.color", "edit.pos", "edit.info", "id")),
+    "remove": ("<id>", ("id",)),
+    "link": ("<id> <target_id>", ("link.usage", "link.display", "id")),
+    "unlink": ("<id>", ("id",)),
+    "autolink": ("[page]", ()),
+    "list": ("[page]", ()),
+    "search": ("<name>", ("search.name",)),
+    "info": ("<id>", ("info.edit", "id")),
 }
 
-def help_msg(key, prefix):
-    return RTextList(RText(f"§7{prefix} {key} {help_dict[key]}").c(RAction.run_command, f"{prefix} {key}"), " ", rtr(f"help.{key}"))
+def help_msg(key, prefix, detailed=False):
+    '''One line of usage and brief description; with detailed, the details follow as "- " rows'''
+    arguments, details = help_dict[key]
+    usage = RText(f"§7{prefix} {key} {arguments}")
+    if detailed:
+        usage.c(RAction.suggest_command, f"{prefix} {key} ")
+    else:
+        usage.c(RAction.run_command, f"{prefix} {key}")
+        if details:
+            usage.h(rtr("help.click_detail"))
+    message = RTextList(usage, " ", rtr(f"help.{key}"))
+    if detailed:
+        for detail in details:
+            message.append("\n", RText("- ", RColor.gray), rtr(f"help.detail.{detail}", prefix=prefix))
+    return message
