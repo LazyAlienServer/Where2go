@@ -103,8 +103,9 @@ where2go:
     detail:
       id: 'Hover over the §e@§f before a waypoint to see its §eID§f; click it to show the details'
       add:
-        dimension: '§edimension§f: §do§f (the Overworld), §dn§f (the Nether), §de§f (the End), or a dimension name or alias configured in dimension.json'
-        optional: '§etitle§f defaults to the first character of the name; §ecolor§f is a single character of §d0-9§f or §da-f§f, random if omitted'
+        dimension: '§edimension§f can be the full name or an alias of these dimensions:'
+        title: '§etitle§f defaults to the first character of the name'
+        color: '§ecolor§f is a single character of §d0-9§f or §da-f§f, random if omitted'
         label: 'Quote the name or title with §d"§f if it contains spaces; it cannot contain §d:§f'
         nearby: 'If there is a waypoint nearby, you are asked first; click §7§nForce add?§f to confirm'
         xaero: 'Waypoints shared from Xaero''s Minimap can also be added by clicking §a[+]§f in chat'

@@ -116,8 +116,9 @@ where2go:
     detail:
       id: '鼠标悬停在坐标点前的 §e@§f 上，可以查看坐标点 §eID§f；点击可以查看坐标点详情'
       add:
-        dimension: '§edimension§f 可以是 §do§f（主世界）、§dn§f（下界）、§de§f（末地），或 dimension.json 中配置的维度名、别名'
-        optional: '§etitle§f 省略时取名称的第一个字符；§ecolor§f 为 §d0-9§f 或 §da-f§f 中的一个字符，省略时随机'
+        dimension: '§edimension§f 可以是下列维度的完整名称或别名：'
+        title: '§etitle§f 省略时取名称的第一个字符'
+        color: '§ecolor§f 为 §d0-9§f 或 §da-f§f 中的一个字符，省略时随机'
         label: '名称或标题含空格时，用 §d"§f 括起来；不能包含 §d:§f'
         nearby: '附近已有坐标点时会先提示，确认后点击 §7§n仍要添加§f'
         xaero: '在 Xaero 地图中分享坐标点后，点击聊天栏中的 §a[+]§f 也能添加'

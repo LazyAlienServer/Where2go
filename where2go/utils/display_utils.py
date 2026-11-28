@@ -1,6 +1,7 @@
 from mcdreforged.api.all import ServerInterface
 from where2go.constants import PLUGIN_ID
-from mcdreforged.api.all import RTextList, RText, RAction, RColor
+from mcdreforged.api.all import RTextList, RText, RTextBase, RAction, RColor
+from typing import Dict, List, Optional
 
 
 def rtr(key, *args, **kwargs):
@@ -8,7 +9,7 @@ def rtr(key, *args, **kwargs):
 
 # command -> (arguments, keys under help.detail shown by the bare command, e.g. "!!wp add")
 help_dict = {
-    "add": ("<x> <y> <z> <dimension> <name> [title] [color]", ("add.dimension", "add.optional", "add.label", "add.nearby", "add.xaero")),
+    "add": ("<x> <y> <z> <dimension> <name> [title] [color]", ("add.dimension", "add.title", "add.color", "add.label", "add.nearby", "add.xaero")),
     "forceadd": ("<x> <y> <z> <dimension> <name> [title] [color]", ("forceadd.args", "forceadd.exist")),
     "addhere": ("<name>", ("addhere.player", "addhere.name")),
     "edit": ("<id> <name|title|color|pos> <value>", ("edit.label", "edit.color", "edit.pos", "edit.info", "id")),
@@ -21,8 +22,10 @@ help_dict = {
     "info": ("<id>", ("info.edit", "id")),
 }
 
-def help_msg(key, prefix, detailed=False):
-    '''One line of usage and brief description; with detailed, the details follow as "- " rows'''
+def help_msg(key, prefix, detailed=False, sub_details: Optional[Dict[str, List[RTextBase]]] = None):
+    '''One line of usage and brief description; with detailed, the details follow as "- " rows
+
+sub_details: rows shown as a nested "  - " list under the detail with the same key'''
     arguments, details = help_dict[key]
     usage = RText(f"§7{prefix} {key} {arguments}")
     if detailed:
@@ -35,4 +38,6 @@ def help_msg(key, prefix, detailed=False):
     if detailed:
         for detail in details:
             message.append("\n", RText("- ", RColor.gray), rtr(f"help.detail.{detail}", prefix=prefix))
+            for row in (sub_details or {}).get(detail, ()):
+                message.append("\n", RText("  - ", RColor.gray), row)
     return message

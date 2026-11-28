@@ -1,4 +1,4 @@
-from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextList, RAction, RColor, event_listener
+from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextBase, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointSimple, EditStatus
 from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, add_command, dimension_text
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
@@ -10,7 +10,7 @@ from where2go.utils.display_utils import rtr, help_msg, help_dict
 from where2go.constants import PLUGIN_ID
 from where2go.config import CONFIG
 import re
-from typing import Optional
+from typing import List, Optional
 
 
 def _format_edit_value(field: str, value) -> str:
@@ -49,7 +49,7 @@ class Proxy:
         builder.arg("waypoint_title", QuotableText)
         builder.arg("waypoint_color", Text)
         for literal, force in (("add", False), ("forceadd", True)):
-            builder.command(f"{prefix} {literal}", lambda source, context, literal=literal: source.reply(help_msg(literal, prefix, detailed=True)))
+            builder.command(f"{prefix} {literal}", lambda source, context, literal=literal: source.reply(help_msg(literal, prefix, detailed=True, sub_details={"add.dimension": self._dimension_help_rows()})))
             for args in ("<waypoint_name>", "<waypoint_name> <waypoint_title>", "<waypoint_name> <waypoint_title> <waypoint_color>"):
                 builder.command(f"{prefix} {literal} <pos_x> <pos_y> <pos_z> <dimension> {args}", lambda source, context, force=force: self.add(source, context, force=force, from_pos=True))
         builder.command(f"{prefix} addhere", lambda source, context: source.reply(help_msg("addhere", prefix, detailed=True)))
@@ -101,6 +101,15 @@ class Proxy:
     def help_msg(self, source: CommandSource, context: CommandContext):
         for key in help_dict.keys():
             source.reply(help_msg(key, self.prefix))
+
+
+    def _dimension_help_rows(self) -> List[RTextBase]:
+        '''"<translated name>: <full name> | <alias>..." for every dimension'''
+        rows = []
+        for dimension in self.dimensions.all():
+            inputs = [RText(text, RColor.light_purple) for text in (dimension.prefix + dimension.dimension, *dimension.alias)]
+            rows.append(RTextList(dimension_text(self.dimensions, dimension.dimension), RText(": ", RColor.gray), RTextBase.join(RText(" | ", RColor.gray), inputs)))
+        return rows
 
 
     @new_thread(f"{PLUGIN_ID}-add")

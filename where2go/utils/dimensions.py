@@ -89,6 +89,10 @@ or alias used by more than one dimension'''
         '''Look up a dimension by its stored name, also accepting the prefixed name'''
         return self._by_name.get(name) or self._by_full_name.get(name)
 
+    def all(self) -> List[Dimension]:
+        '''Every dimension, in the order of the config file'''
+        return list(self._by_name.values())
+
     def colors(self, dimension: Dimension) -> Tuple[RColor, RColor]:
         '''(title color, pos color) of a dimension returned by get()'''
         return self._colors[dimension.dimension]
