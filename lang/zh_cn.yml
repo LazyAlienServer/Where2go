@@ -122,7 +122,7 @@ where2go:
         exist: '坐标完全相同的坐标点仍然无法添加'
       addhere:
         player: '只能由玩家执行'
-        name: '§ename§f 为坐标点名称，不能有空格'
+        name: '§ename§f 为坐标点名称，含空格时用 §d"§f 括起来；不能包含 §d:§f'
       edit:
         label: '§dname §e<name>§f、§dtitle §e<title>§f：修改名称、标题，可以包含空格'
         color: '§dcolor §e<color>§f：修改颜色，为 §d0-9§f 或 §da-f§f 中的一个字符'

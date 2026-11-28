@@ -44,7 +44,7 @@ class Proxy:
         builder.arg('pos_y', Integer)
         builder.arg('pos_z', Integer)
         builder.arg('dimension', Text)
-        builder.arg('name', Text)
+        builder.arg('name', QuotableText)
         builder.arg("waypoint_name", QuotableText)
         builder.arg("waypoint_title", QuotableText)
         builder.arg("waypoint_color", Text)
@@ -127,6 +127,9 @@ class Proxy:
             player_pos = self.api.get_player_pos(source.player)
             if not player_pos:
                 source.reply(rtr("command.add.fail.player_pos_unavailable"))
+                return
+            if not is_valid_label(context["name"]):
+                source.reply(rtr("command.add.fail.invalid_label"))
                 return
             waypoint = Waypoint(player_pos["pos"], player_pos["dimension"], context["name"])
         with self.waypoint_manager.lock:

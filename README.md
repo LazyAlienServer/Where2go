@@ -34,7 +34,7 @@
 
 附近已有坐标点时（默认 32m 内，见配置项 [distance](#distance)），插件会进行提示，以防重复添加。确认要添加的话，点击提示中的"仍要添加"，或使用参数相同的 `!!wp forceadd`。坐标完全相同时无法添加。
 
-`!!wp addhere <name>` 将玩家当前位置添加为名为 `name` 的坐标点
+`!!wp addhere <name>` 将玩家当前位置添加为名为 `name` 的坐标点。名称中有空格时，用双引号括起来，例如 `!!wp addhere "My Base"`
 
 `!!wp edit <id> name <name>` 修改坐标点名称
 

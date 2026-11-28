@@ -109,7 +109,7 @@ where2go:
         exist: 'A waypoint at exactly the same position still cannot be added'
       addhere:
         player: 'Players only'
-        name: '§ename§f is the waypoint name and cannot contain spaces'
+        name: '§ename§f is the waypoint name; quote it with §d"§f if it contains spaces; it cannot contain §d:§f'
       edit:
         label: '§dname §e<name>§f, §dtitle §e<title>§f: change the name or title, spaces allowed'
         color: '§dcolor §e<color>§f: change the color, a single character of §d0-9§f or §da-f§f'

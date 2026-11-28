@@ -34,7 +34,7 @@ Adds a waypoint named `name` at `(x, y, z)` in the `dimension` dimension. For va
 
 If another waypoint exists nearby (within 32m by default, see [distance](#distance)), the plugin asks before adding, to avoid duplicates. To add it anyway, click "Force add?" in the prompt, or use `!!wp forceadd` with the same arguments. A waypoint at exactly the same coordinates cannot be added.
 
-`!!wp addhere <name>` Adds your current position as a waypoint named `name`
+`!!wp addhere <name>` Adds your current position as a waypoint named `name`. Quote the name if it contains spaces, e.g. `!!wp addhere "My Base"`
 
 `!!wp edit <id> name <name>` Renames a waypoint
 
