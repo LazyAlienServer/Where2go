@@ -90,7 +90,7 @@ class RTextColorPanelButton(RTextButton): # for opening the color panel
 
     def __init__(self, command: str):
         hover_text = rtr("waypoints.display.hover_text.color_panel")
-        super().__init__("[✎]", RColor.gray, command, hover_text)
+        super().__init__("[▦]", RColor.gray, command, hover_text)
 
 
 class RTextColorPanel(RTextList): # one swatch per formatting code, each running `<edit_command> <code>`

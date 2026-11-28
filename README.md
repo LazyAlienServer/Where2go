@@ -41,7 +41,7 @@
 
 - `!!wp edit <id> name <name>`：修改坐标点名称。
 - `!!wp edit <id> title <title>`：修改坐标点标题。
-- `!!wp edit <id> color [color]`：修改坐标点颜色，`color` 为 `0-9` 或 `a-f` 中的一个字符。省略 `color` 时显示颜色面板，点击色块即可修改；在 `!!wp info` 中点击颜色后的 `[✎]` 也会打开颜色面板。
+- `!!wp edit <id> color [color]`：修改坐标点颜色，`color` 为 `0-9` 或 `a-f` 中的一个字符。省略 `color` 时显示颜色面板，点击色块即可修改；在 `!!wp info` 中点击颜色后的 `[▦]` 也会打开颜色面板。
 - `!!wp edit <id> pos <x> <y> <z> [dimension]`：修改坐标点坐标。`dimension` 可以省略，省略时维度不变。
 
 注意：

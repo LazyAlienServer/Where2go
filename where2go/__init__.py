@@ -301,7 +301,7 @@ class Proxy:
             source.reply(rtr("command.info.edited", editor=data["editor"], edit_time=data["edit_time"]))
         source.reply(RTextList(rtr("command.info.name", name=waypoint.name), " ", RTextEditButton(f"{edit_command} name {waypoint.name}")))
         source.reply(RTextList(rtr("command.info.title", title=waypoint.title), " ", RTextEditButton(f"{edit_command} title {waypoint.title}")))
-        source.reply(RTextList(rtr("command.info.color", color=waypoint.color), " ", RTextColorPanelButton(f"{edit_command} color")))
+        source.reply(RTextList(rtr("command.info.color", color=waypoint.color), " ", RTextEditButton(f"{edit_command} color {waypoint.color}"), " ", RTextColorPanelButton(f"{edit_command} color")))
         source.reply(RTextList(rtr("command.info.dimension", dimension=waypoint.dimension), " ", RTextEditButton(pos_command)))
         source.reply(RTextList(rtr("command.info.pos", pos=waypoint.pos), " ", RTextEditButton(pos_command)))
     

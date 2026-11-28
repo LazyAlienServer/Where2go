@@ -41,7 +41,7 @@ Adds your current position as a waypoint named `name`. Quote the name if it cont
 
 - `!!wp edit <id> name <name>`: Renames a waypoint.
 - `!!wp edit <id> title <title>`: Changes the title of a waypoint.
-- `!!wp edit <id> color [color]`: Changes the color of a waypoint. `color` is a single character from `0-9` or `a-f`. Without `color`, a color panel is shown; click a swatch to apply it. Clicking the `[✎]` after the color in `!!wp info` also opens the color panel.
+- `!!wp edit <id> color [color]`: Changes the color of a waypoint. `color` is a single character from `0-9` or `a-f`. Without `color`, a color panel is shown; click a swatch to apply it. Clicking the `[▦]` after the color in `!!wp info` also opens the color panel.
 - `!!wp edit <id> pos <x> <y> <z> [dimension]`: Moves a waypoint. `dimension` is optional; when omitted, the dimension stays the same.
 
 Notes:
