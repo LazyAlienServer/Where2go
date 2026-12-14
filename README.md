@@ -23,7 +23,10 @@
 
 ### 共享坐标点
 
-在 Xaero 地图中分享坐标点后，插件会**自动识别**，点击临时坐标点后方的 `[+]` 即可添加。
+在 Xaero 地图中分享坐标点后，插件会**自动识别**，点击临时坐标点后方的 `[+]` 即可添加；点击插件显示的左边点后的 `[+X]` 即可快捷添加坐标点到支持 Xaero 地图中。
+
+> [!IMPORTANT]
+> 如果要使用 `[+X]` 按钮，客户端请务必安装 [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) 模组。
 
 #### `!!wp add <x> <y> <z> <dimension> <name> [title] [color]`
 
@@ -109,9 +112,6 @@
   - `"old"`：样式为金色的 `[+X]`，支持 Xaero's Minimap v24.x 及以下版本。
   - `"new"`：样式为黄色的 `[+X]`，支持 Xaero's Minimap v25.x 及以上的版本。
   - 列表格式，如 `["old", "new"]`，样式为 `[+X]（金色） [+X]（黄色）`，点击前一个按钮可以使旧版 Xaero 添加坐标点，点击后一个按钮可以使新版 Xaero 添加坐标点。
-
-> [!IMPORTANT]
-> 客户端请务必安装 [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) 模组。
 
 ### command
 

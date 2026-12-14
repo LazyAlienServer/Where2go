@@ -23,7 +23,10 @@ A powerful location plugin for MCDReforged: share waypoints, look up player posi
 
 ### Shared waypoints
 
-When a player shares a waypoint in Xaero's Minimap, the plugin **detects it automatically**. Click the `[+]` after the temporary waypoint to add it.
+When a player shares a waypoint in Xaero's Minimap, the plugin **detects it automatically**. Click the `[+]` after the temporary waypoint to add it; click the `[+X]` after a waypoint displayed by the plugin to quickly add it to a supported Xaero's Minimap.
+
+> [!IMPORTANT]
+> To use the `[+X]` button, clients must install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod.
 
 #### `!!wp add <x> <y> <z> <dimension> <name> [title] [color]`
 
@@ -109,9 +112,6 @@ Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. For 
   - `"old"`: a gold `[+X]`, for Xaero's Minimap v24.x and below.
   - `"new"`: a yellow `[+X]`, for Xaero's Minimap v25.x and above.
   - A list, e.g. `["old", "new"]`: shows `[+X] (gold) [+X] (yellow)`. The first button adds the waypoint in old versions of Xaero, the second in new versions.
-
-> [!IMPORTANT]
-> Clients must install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod.
 
 ### command
 
