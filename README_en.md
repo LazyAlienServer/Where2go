@@ -23,10 +23,16 @@ A powerful location plugin for MCDReforged: share waypoints, look up player posi
 
 ### Shared waypoints
 
-When a player shares a waypoint in Xaero's Minimap, the plugin **detects it automatically**. Click the `[+]` after the temporary waypoint to add it; click the `[+X]` after a waypoint displayed by the plugin to quickly add it to a supported Xaero's Minimap.
+When a player shares a waypoint in Xaero's Minimap, the plugin **detects it automatically**. Click the `[+]` after the temporary waypoint to add it.
+
+Waypoints displayed by the plugin also have quick-add buttons:
+
+- `[+X]`: opens a prefilled new waypoint screen in Xaero's Minimap. Requires Xaero's Minimap v24.5 or later.
+
+For the format of the buttons, see [xaero](#xaero).
 
 > [!IMPORTANT]
-> To use the `[+X]` button, clients must install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod.
+> The `[+X]` button in the `"xaero-legacy"` format only works on servers below Minecraft 1.19.1, or when clients install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod.
 
 #### `!!wp add <x> <y> <z> <dimension> <name> [title] [color]`
 
@@ -108,10 +114,11 @@ Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. For 
 ### xaero
 
 **click_event_format** `str`, `list`
-- Style of the button that adds a waypoint to Xaero's Minimap. Options:
-  - `"old"`: a gold `[+X]`, for Xaero's Minimap v24.x and below.
-  - `"new"`: a yellow `[+X]`, for Xaero's Minimap v25.x and above.
-  - A list, e.g. `["old", "new"]`: shows `[+X] (gold) [+X] (yellow)`. The first button adds the waypoint in old versions of Xaero, the second in new versions.
+- Format of the button that adds a waypoint to Xaero's Minimap. Options:
+  - `"xaero"` (default): a yellow `[+X]`, for Minecraft 1.19.1 and later.
+  - `"xaero-legacy"`: a gold `[+X]`, for Minecraft 1.19 and earlier; on later versions, clients need LetMeClickAndSend.
+  - A list, e.g. `["xaero", "xaero-legacy"]`: shows both buttons in order. An empty list `[]` shows no button.
+- Both formats require Xaero's Minimap v24.5 or later. The `"old"` format of earlier plugin versions, for Xaero's Minimap v24.4 and earlier, is no longer supported; when the plugin loads, `"new"` in the config is changed to `"xaero-legacy"` and `"old"` is removed.
 
 ### command
 

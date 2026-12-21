@@ -15,7 +15,7 @@ class PLAYER_API_CONFIG(Serializable):
     highlight_command: str = "effect give {player} minecraft:glowing 15 0 true"
 
 class XAERO_CONFIG(Serializable):
-    click_event_format: ClickEventFormat = ["old", "new"]
+    click_event_format: ClickEventFormat = "xaero"
 
 class DISTANCE_CONFIG(Serializable):
     nearby: int = 100
@@ -26,3 +26,27 @@ class CONFIG(Serializable):
     command: COMMAND_CONFIG = COMMAND_CONFIG()
     distance: DISTANCE_CONFIG = DISTANCE_CONFIG()
     player_api: PLAYER_API_CONFIG = PLAYER_API_CONFIG()
+
+
+# click_event_format values of v1.0.0: "new" sent the same text as "xaero-legacy"; "old" targeted Xaero's Minimap 24.4 and below, which is no longer supported
+_V1_CLICK_EVENT_FORMATS = {"old": None, "new": "xaero-legacy"}
+
+
+def migrate_config(data) -> bool:
+    '''data_processor of load_config_simple: rewrites v1.0.0 click_event_format values in place, returns whether it changed anything
+
+Without it the old values fail deserialization and MCDR regenerates the whole config file'''
+    xaero = data.get("xaero") if isinstance(data, dict) else None
+    if not isinstance(xaero, dict):
+        return False
+    value = xaero.get("click_event_format")
+    values = value if isinstance(value, list) else [value]
+    if not any(isinstance(v, str) and v in _V1_CLICK_EVENT_FORMATS for v in values):
+        return False
+    migrated = []
+    for v in values:
+        v = _V1_CLICK_EVENT_FORMATS.get(v, v) if isinstance(v, str) else v
+        if v is not None and v not in migrated:
+            migrated.append(v)
+    xaero["click_event_format"] = migrated or XAERO_CONFIG.click_event_format
+    return True

@@ -2,9 +2,9 @@ from mcdreforged.api.all import RText, RTextBase, RTextList, RColor, RAction, RT
 from where2go.utils.waypoints.waypoint import Waypoint
 from where2go.utils.display_utils import rtr
 from where2go.utils.waypoints.constants import FORMATTING_CODES
-from where2go.utils.dimensions import DimensionRegistry, DEFAULT_DIMENSIONS
-from where2go.utils.waypoints.types import ClickEventFormat, ClickEventStyleParameter, WaypointData
-from typing import Union, Literal, Optional, List
+from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS
+from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
+from typing import Union, Optional, List
 
 
 NETHER_SCALE = 8
@@ -45,34 +45,53 @@ class RTextButton(RText):
         self.c(click_action, click_command).h(hover_text)
 
 
+XAERO_NAME_LIMIT = 32 # Xaero's Minimap rejects longer names and initials, counted in UTF-16 units
+XAERO_INITIALS_LIMIT = 3
+
+
+def _truncate_utf16(text: str, limit: int) -> str:
+    units = 0
+    for index, char in enumerate(text):
+        units += 2 if ord(char) > 0xFFFF else 1
+        if units > limit:
+            return text[:index]
+    return text
+
+
+def _xaero_destination(dimension: Dimension) -> str:
+    '''Destination field of Xaero's Minimap 24.5+: vanilla dimensions by name, others by Xaero's folder name dim%<namespace>$<path>
+
+Escaped like Xaero's own shares; the "-waypoints" suffix keeps the last '-', where Xaero cuts the field, out of the name'''
+    namespace = dimension.prefix.rstrip(":")
+    key = dimension.dimension if namespace in ("", "minecraft") else f"dim%{namespace}${dimension.dimension.replace('/', '%')}"
+    return "Internal-" + key.replace("-", "^min^").replace("_", "-").replace("*", "^ast^") + "-waypoints"
+
+
+def xaero_add_command(waypoint: Waypoint, dimension: Optional[Dimension]) -> str:
+    '''xaero_waypoint_add:<...> that makes Xaero's Minimap open its add waypoint screen; without a dimension, Xaero uses the current one'''
+    x, y, z = waypoint.pos
+    name = _truncate_utf16(waypoint.name, XAERO_NAME_LIMIT)
+    initials = _truncate_utf16(waypoint.title, XAERO_INITIALS_LIMIT)
+    command = f"xaero_waypoint_add:{name}:{initials}:{x}:{y}:{z}:{FORMATTING_CODES.index(waypoint.color)}:false:0"
+    return command + ":" + _xaero_destination(dimension) if dimension else command
+
+
 class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
 
-    def __init__(self, waypoint: Waypoint, style: Literal["old", "new"]):
-        match style:
-            case "old":
-                button_color = RColor.gold
-            case "new":
-                button_color = RColor.yellow
-            case _:
-                raise ValueError("Invalid style")
-        click_command = self._xaero_waypoint_add_text(waypoint, style)
+    # Minecraft 1.19.1+ only runs click commands starting with '/', which Xaero intercepts as a client command;
+    # older versions (or LetMeClickAndSend) send the click text as chat, which Xaero intercepts without the '/'
+    _COMMAND_PREFIXES = {"xaero": "/", "xaero-legacy": ""}
+    _HOVER_KEYS = {"xaero": "xaero_modern", "xaero-legacy": "xaero_legacy"}
+    _COLORS = {"xaero": RColor.yellow, "xaero-legacy": RColor.gold}
+
+    def __init__(self, waypoint: Waypoint, dimension: Optional[Dimension], click_event_format: ClickEventStyleValue):
+        click_command = self._COMMAND_PREFIXES[click_event_format] + xaero_add_command(waypoint, dimension)
         hover_text = RTextList(
             rtr("waypoints.display.hover_text.xaero"),
             RText("\n"),
-            rtr(f"waypoints.display.hover_text.xaero_{style}")
+            rtr(f"waypoints.display.hover_text.{self._HOVER_KEYS[click_event_format]}")
         )
-        super().__init__("[+X]", button_color, click_command, hover_text)
-
-    def _xaero_waypoint_add_text(self, waypoint: Waypoint, style: str) -> str:
-        text = f"xaero_waypoint_add:{waypoint.name}:{waypoint.title}:{':'.join(map(str,waypoint.pos))}:{FORMATTING_CODES.index(waypoint.color)}:false:0:"
-        match style:
-            case "old":
-                text = text + f"Internal_{waypoint.dimension}_waypoints"
-            case "new":
-                text = text + f"Internal-{waypoint.dimension}"
-            case _:
-                raise ValueError("Invalid style")
-        return text
+        super().__init__("[+X]", self._COLORS[click_event_format], click_command, hover_text)
 
 
 class RTextTemporaryButton(RTextButton): # for adding temporary waypoints to sharing waypoints
@@ -120,18 +139,19 @@ class RTextColorPanel(RTextList): # one swatch per formatting code, each running
 class RTextWaypoint(RTextList):
 
     _command_prefix: str = "!!wp"
-    _click_event_format: ClickEventFormat = "old"
     _dimensions: DimensionRegistry = DimensionRegistry.from_dict(DEFAULT_DIMENSIONS)
+    _click_event_formats: List[ClickEventStyleValue] = []
 
     @staticmethod
     def configure(
             command_prefix: str,
-            click_event_format: ClickEventFormat,
-            dimensions: DimensionRegistry
+            dimensions: DimensionRegistry,
+            click_event_formats: List[ClickEventStyleValue]
         ):
+        '''One Xaero button per format, in order'''
         RTextWaypoint._command_prefix = command_prefix
-        RTextWaypoint._click_event_format = click_event_format
         RTextWaypoint._dimensions = dimensions
+        RTextWaypoint._click_event_formats = click_event_formats
 
     def __init__(
             self,
@@ -141,7 +161,7 @@ class RTextWaypoint(RTextList):
             linked_id: str=None,
             is_temporary: bool=False,
             has_title: bool=True,
-            has_xaero_button: bool=True,
+            has_map_buttons: bool=True,
             has_temporary_button: bool=True,
             has_link_button: bool=False,
             display_name: bool=True,
@@ -153,8 +173,10 @@ class RTextWaypoint(RTextList):
         parts = [self._pos_text()]
         if display_name:
             parts = [waypoint.name, " "] + parts
-        if RTextWaypoint._click_event_format and has_xaero_button:
-            parts = parts + [" ", self._xaero_click_button(RTextWaypoint._click_event_format)]
+        if has_map_buttons:
+            map_buttons = self._map_buttons()
+            if map_buttons:
+                parts = parts + [" ", RTextBase.join(" ", map_buttons)]
         if has_title:
             parts = [self._title_text(id, linked_id, is_temporary), " "] + parts
         linked_waypoint_parameter = self._linked_waypoint_text(linked_waypoint_parameter, linked_id, has_link_button)
@@ -184,20 +206,9 @@ class RTextWaypoint(RTextList):
         _, pos_color = RTextWaypoint._dimensions.colors(dimension)
         return RTextList(dimension_text(RTextWaypoint._dimensions, self.waypoint.dimension), " ", RText(f"[{x}, {y}, {z}]", color=pos_color))
     
-    def _xaero_click_button(self, style: ClickEventStyleParameter = "default") -> Union[RText, RTextList]:
-        style = RTextWaypoint._click_event_format if style == "default" else style
-        if isinstance(style, List):
-            if not style:
-                raise ValueError("Style list cannot be empty")
-            parts = []
-            for s in style:
-                parts.append(RTextXaeroButton(self.waypoint, s))
-                parts.append(" ")
-            parts.pop()  # remove trailing space
-            return RTextList(*parts)
-        if style not in ["old", "new"]:
-            raise ValueError("Invalid style")
-        return RTextXaeroButton(self.waypoint, style)
+    def _map_buttons(self) -> List[RTextButton]:
+        dimension = RTextWaypoint._dimensions.get(self.waypoint.dimension)
+        return [RTextXaeroButton(self.waypoint, dimension, click_event_format) for click_event_format in RTextWaypoint._click_event_formats]
 
     def _linked_waypoint_text(self, linked_waypoint_parameter: Union[bool, Waypoint], linked_id: str = None, has_link_button: bool = False) -> Optional[RTextList]:
         if linked_waypoint_parameter is False:
@@ -226,7 +237,7 @@ class RTextWaypoint(RTextList):
                 linked_waypoint_parameter=False,
                 id=linked_id,
                 has_title=False,
-                has_xaero_button=not has_link_button,
+                has_map_buttons=not has_link_button,
                 display_name=linked_waypoint_parameter is not True
             )
         )

@@ -8,7 +8,7 @@ from where2go.utils.waypoints.types import WaypointData
 from where2go.utils.api import PlayerAPI
 from where2go.utils.display_utils import rtr, help_msg, help_dict
 from where2go.constants import PLUGIN_ID
-from where2go.config import CONFIG
+from where2go.config import CONFIG, migrate_config
 import re
 from typing import List, Optional
 
@@ -24,7 +24,7 @@ def _format_edit_value(field: str, value) -> str:
 class Proxy:
 
     def __init__(self, server: PluginServerInterface) -> None:
-        self.config : CONFIG = server.load_config_simple("config.json", target_class=CONFIG)
+        self.config : CONFIG = server.load_config_simple("config.json", target_class=CONFIG, data_processor=migrate_config)
         self.dimensions = load_dimensions(server)
         self.waypoint_manager : WaypointManager = WaypointManager(server, self.dimensions)
         for language, mapping in self.dimensions.translations().items():
@@ -33,7 +33,8 @@ class Proxy:
         prefix = self.config.command.waypoints
         self.prefix = prefix
         self._register_commands(server, prefix)
-        RTextWaypoint.configure(prefix, self.config.xaero.click_event_format, self.dimensions)
+        click_event_format = self.config.xaero.click_event_format
+        RTextWaypoint.configure(prefix, self.dimensions, click_event_format if isinstance(click_event_format, list) else [click_event_format])
     
 
     def _register_commands(self, server: PluginServerInterface, prefix: str):
@@ -264,7 +265,7 @@ class Proxy:
                     self.waypoint_manager.search_id(id)["waypoint"],
                     id=id,
                     linked_id=target_waypoint["id"],
-                    has_xaero_button=False,
+                    has_map_buttons=False,
                     has_link_button=True,
                     linked_waypoint_parameter=target_waypoint["waypoint"]
                 )
