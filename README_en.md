@@ -155,7 +155,7 @@ The plugin fails to load if a style is invalid. Fields left out use the default 
 - Command that broadcasts your own position.
 
 **fastsearch_regex** `str`
-- Regex of the quick query. To support English, change it to something like `[wW]here ((is)|(are)|(r)) (?P<name>\w+)\??`
+- Regex of the quick query. To support English, change it to something like `[wW]here ((is)|(are)|(r)) (?P<name>[\w:]+)\??`
 
 **fastsearch_prompt** `str`
 - Help text of the quick query shown in MCDR's `!!help`.

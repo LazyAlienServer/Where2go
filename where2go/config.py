@@ -6,7 +6,7 @@ class COMMAND_CONFIG(Serializable):
     waypoints: str = "!!wp"
     whereis: str = "!!vris"
     here: str = "!!here"
-    fastsearch_regex: str = r"^(?P<name>\w+)在哪里?？?$"
+    fastsearch_regex: str = r"^(?P<name>[\w:]+)在哪里?？?$"
     fastsearch_prompt: str = "XXX在哪"
     page_size: int = 5
 

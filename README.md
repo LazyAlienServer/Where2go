@@ -155,7 +155,7 @@
 - 发送自身位置的指令。
 
 **fastsearch_regex** `str`
-- 快速询问的正则匹配。如果你想要支持英文，可以改成像这样：`[wW]here ((is)|(are)|(r)) (?P<name>\w+)\??`
+- 快速询问的正则匹配。如果你想要支持英文，可以改成像这样：`[wW]here ((is)|(are)|(r)) (?P<name>[\w:]+)\??`
 
 **fastsearch_prompt** `str`
 - 快速询问在 MCDR 的 `!!help` 界面显示的命令帮助。
