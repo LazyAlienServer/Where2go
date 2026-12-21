@@ -36,6 +36,8 @@
 
 > [!IMPORTANT]
 > Minecraft 1.19.1 以下的服务器，或客户端安装了 [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) 模组时，才能使用 `"xaero-legacy"` 格式的 `[+X]` 按钮。
+>
+> Conflux Map 的 `[+C]` 按钮不需要 LetMeClickAndSend 模组。
 
 #### `!!wp add <x> <y> <z> <dimension> <name> [title] [color]`
 

@@ -36,6 +36,8 @@ For which buttons are shown, see [buttons](#buttons); for their styles, see [xae
 
 > [!IMPORTANT]
 > The `[+X]` button in the `"xaero-legacy"` format only works on servers below Minecraft 1.19.1, or when clients install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod.
+>
+> The Conflux Map `[+C]` button does not need the LetMeClickAndSend mod.
 
 #### `!!wp add <x> <y> <z> <dimension> <name> [title] [color]`
 
