@@ -6,6 +6,7 @@ from where2go.utils.dimensions import Dimension, DimensionRegistry, DIMENSION_ID
 
 CONFLUX_IMPORT_PREFIX = "confluxmap:waypoint-import:v1:"
 CONFLUX_SHARE_MARKER = "[Conflux Map] "
+_MAX_DIMENSION_LENGTH = 256 # of the received dimension in the import payload
 
 # Bounds and patterns of Conflux Map's WaypointChatCodec, which only accepts shares it could have sent
 _MAX_HORIZONTAL = 30_000_000
@@ -21,7 +22,7 @@ _COORDINATES = re.compile(rf"[xX]\s*[:=]\s*({_NUMBER}){_SEPARATOR}[yY]\s*[:=]\s*
 def conflux_dimension_id(dimension: Dimension) -> Optional[str]:
     '''The full dimension id if Conflux Map accepts it'''
     dimension_id = dimension.prefix + dimension.dimension
-    return dimension_id if DIMENSION_ID.fullmatch(dimension_id) else None
+    return dimension_id if DIMENSION_ID.fullmatch(dimension_id) and len(dimension_id) <= _MAX_DIMENSION_LENGTH else None
 
 
 def conflux_import_payload(waypoint: Waypoint, dimension_id: str) -> str:
