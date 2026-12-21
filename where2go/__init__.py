@@ -5,11 +5,11 @@ from where2go.utils.waypoints.waypoint import parse_color
 from where2go.utils.waypoints.share import parse_share
 from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
-from where2go.utils.waypoints.types import WaypointData, ClickEventStyleValue
+from where2go.utils.waypoints.types import WaypointData, MapButton
 from where2go.utils.api import PlayerAPI
 from where2go.utils.display_utils import rtr, help_msg, help_dict
 from where2go.constants import PLUGIN_ID
-from where2go.config import CONFIG, BUTTON_STYLE, migrate_config
+from where2go.config import CONFIG
 import re
 from typing import List, Optional, Tuple
 
@@ -25,7 +25,7 @@ def _format_edit_value(field: str, value) -> str:
 class Proxy:
 
     def __init__(self, server: PluginServerInterface) -> None:
-        self.config : CONFIG = server.load_config_simple("config.json", target_class=CONFIG, data_processor=migrate_config)
+        self.config : CONFIG = server.load_config_simple("config.json", target_class=CONFIG)
         self.dimensions = load_dimensions(server)
         self.waypoint_manager : WaypointManager = WaypointManager(server, self.dimensions)
         for language, mapping in self.dimensions.translations().items():
@@ -34,18 +34,13 @@ class Proxy:
         prefix = self.config.command.waypoints
         self.prefix = prefix
         self._register_commands(server, prefix)
-        RTextWaypoint.configure(prefix, self.dimensions, *self._map_button_styles())
+        RTextWaypoint.configure(prefix, self.dimensions, self._map_buttons())
 
 
-    def _map_button_styles(self) -> Tuple[List[Tuple[ClickEventStyleValue, ButtonStyle]], Optional[ButtonStyle]]:
-        '''(Xaero buttons in the configured order, the Conflux Map button or None); raises ValueError on an invalid style'''
-        def parse(style: BUTTON_STYLE) -> ButtonStyle:
-            return ButtonStyle.parse(style.text, style.color, style.styles)
-        xaero = self.config.xaero
-        formats = xaero.click_event_format if isinstance(xaero.click_event_format, list) else [xaero.click_event_format]
-        styles = {"xaero": parse(xaero.button), "xaero-legacy": parse(xaero.legacy_button)}
-        conflux = self.config.conflux
-        return [(f, styles[f]) for f in formats], parse(conflux.button) if conflux.enable else None
+    def _map_buttons(self) -> List[Tuple[MapButton, ButtonStyle]]:
+        '''Map mod buttons in the configured order, each once; raises ValueError on an invalid style'''
+        styles = {"xaero": self.config.xaero.button, "xaero-legacy": self.config.xaero.legacy_button, "conflux": self.config.conflux.button}
+        return [(button, ButtonStyle.parse(styles[button].text, styles[button].color, styles[button].styles)) for button in dict.fromkeys(self.config.buttons)]
     
 
     def _register_commands(self, server: PluginServerInterface, prefix: str):

@@ -15,5 +15,5 @@ class WaypointData(_WaypointEditRecord):
     link: Optional[str]
 
 
-ClickEventStyleValue = Literal["xaero", "xaero-legacy"]
-ClickEventFormat = Union[ClickEventStyleValue, List[ClickEventStyleValue]]
+XaeroButtonFormat = Literal["xaero", "xaero-legacy"]
+MapButton = Literal["xaero", "xaero-legacy", "conflux"]

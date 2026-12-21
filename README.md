@@ -28,11 +28,11 @@
 插件显示的坐标点后方还有快捷添加按钮：
 
 - `[+X]`：在 Xaero's Minimap 中打开预填好的新建坐标点界面，需要 Xaero's Minimap v24.5 及以上版本。
-- `[+C]`：在 [Conflux Map](https://github.com/Conflux-Union/conflux-map) 中打开预填好的新建坐标点界面，默认关闭，见配置项 [conflux](#conflux)。
+- `[+C]`：在 [Conflux Map](https://github.com/Conflux-Union/conflux-map) 中打开预填好的新建坐标点界面。
 
 坐标点所在的维度既没有在 [dimension.json](#dimensionjson) 中配置，也不是 `命名空间:路径` 格式的完整维度 ID（如 `twilightforest:twilight_forest`）时，不显示这两个按钮，以免坐标点被添加到玩家当前所在的维度。
 
-按钮的格式和样式见配置项 [xaero](#xaero)。
+显示哪些按钮见配置项 [buttons](#buttons)，按钮样式见 [xaero](#xaero) 和 [conflux](#conflux)。
 
 > [!IMPORTANT]
 > Minecraft 1.19.1 以下的服务器，或客户端安装了 [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) 模组时，才能使用 `"xaero-legacy"` 格式的 `[+X]` 按钮。
@@ -113,20 +113,26 @@
 
 ## 配置文件
 
+### buttons
+
+**buttons** `list`
+- 坐标点后方显示的快捷添加按钮，按列表顺序显示，默认为 `["xaero", "conflux"]`。可选：
+  - `"xaero"`：金色的 `[+X]`，适用于 Minecraft 1.19.1 及以上版本。
+  - `"xaero-legacy"`：黄色的 `[+X]`，适用于 Minecraft 1.19 及以下版本；更高版本中，客户端需要安装 LetMeClickAndSend。
+  - `"conflux"`：青色的 `[+C]`。未安装 Conflux Map 的玩家点击后，只会复制一段文本。
+- 空列表 `[]` 不显示按钮；重复的值只显示一次。
+- 填写了不支持的值时，MCDR 会重新生成整个配置文件，所有配置项都会恢复为默认值。
+- 两种 `[+X]` 都需要 Xaero's Minimap v24.5 及以上版本。
+- 只有坐标点维度的完整 ID 是合法的 `命名空间:路径` 时才会显示 `[+C]`。已配置的维度取 `prefix` 加 `dimension`，未配置的维度取它本身。
+- 旧版本插件的 `xaero.click_event_format` 已移除，加载插件时会被删除，按钮恢复为默认值。推荐使用最新版本的地图模组，条件允许时优先使用 Conflux Map。
+
 ### xaero
 
-**click_event_format** `str`, `list`
-- 添加 Xaero 坐标点的按钮格式。可选：
-  - `"xaero"`（默认）：金色的 `[+X]`，适用于 Minecraft 1.19.1 及以上版本。
-  - `"xaero-legacy"`：黄色的 `[+X]`，适用于 Minecraft 1.19 及以下版本；更高版本中，客户端需要安装 LetMeClickAndSend。
-  - 列表格式，如 `["xaero", "xaero-legacy"]`，依次显示这两个按钮。空列表 `[]` 不显示按钮。
-- 两种格式都需要 Xaero's Minimap v24.5 及以上版本。旧版本插件中适用于 Xaero's Minimap v24.4 及以下版本的 `"old"` 格式不再支持；加载插件时，配置中的 `"new"` 会自动改为 `"xaero-legacy"`，`"old"` 会被删除。
-
 **button** `dict`
-- `"xaero"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "gold", "styles": []}`。
+- `"xaero"` 按钮的样式，默认为 `{"text": "[+X]", "color": "gold", "styles": []}`。
 
 **legacy_button** `dict`
-- `"xaero-legacy"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "yellow", "styles": []}`。
+- `"xaero-legacy"` 按钮的样式，默认为 `{"text": "[+X]", "color": "yellow", "styles": []}`。
 
 按钮样式的各项：
 
@@ -138,12 +144,8 @@
 
 ### conflux
 
-**enable** `bool`
-- 是否显示添加 Conflux Map 坐标点的 `[+C]` 按钮，默认为 `false`。未安装 Conflux Map 的玩家点击后，只会复制一段文本。
-- 只有坐标点维度的完整 ID 是合法的 `命名空间:路径` 时才会显示这个按钮。已配置的维度取 `prefix` 加 `dimension`，未配置的维度取它本身。
-
 **button** `dict`
-- 按钮样式，默认为 `{"text": "[+C]", "color": "aqua", "styles": []}`，各项同上。
+- `"conflux"` 按钮的样式，默认为 `{"text": "[+C]", "color": "aqua", "styles": []}`，各项同上。
 
 ### command
 

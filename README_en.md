@@ -28,11 +28,11 @@ When a player shares a waypoint in Xaero's Minimap or Conflux Map, the plugin **
 Waypoints displayed by the plugin also have quick-add buttons:
 
 - `[+X]`: opens a prefilled new waypoint screen in Xaero's Minimap. Requires Xaero's Minimap v24.5 or later.
-- `[+C]`: opens a prefilled new waypoint screen in [Conflux Map](https://github.com/Conflux-Union/conflux-map). Disabled by default, see [conflux](#conflux).
+- `[+C]`: opens a prefilled new waypoint screen in [Conflux Map](https://github.com/Conflux-Union/conflux-map).
 
 The buttons are hidden when the waypoint's dimension is neither configured in [dimension.json](#dimensionjson) nor a full `namespace:path` dimension id (such as `twilightforest:twilight_forest`), so that the waypoint is never added to the player's current dimension.
 
-For the format and style of the buttons, see [xaero](#xaero).
+For which buttons are shown, see [buttons](#buttons); for their styles, see [xaero](#xaero) and [conflux](#conflux).
 
 > [!IMPORTANT]
 > The `[+X]` button in the `"xaero-legacy"` format only works on servers below Minecraft 1.19.1, or when clients install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod.
@@ -113,14 +113,20 @@ Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. For 
 
 ## Config
 
-### xaero
+### buttons
 
-**click_event_format** `str`, `list`
-- Format of the button that adds a waypoint to Xaero's Minimap. Options:
-  - `"xaero"` (default): a gold `[+X]`, for Minecraft 1.19.1 and later.
+**buttons** `list`
+- Quick-add buttons shown after a waypoint, in list order. Default: `["xaero", "conflux"]`. Options:
+  - `"xaero"`: a gold `[+X]`, for Minecraft 1.19.1 and later.
   - `"xaero-legacy"`: a yellow `[+X]`, for Minecraft 1.19 and earlier; on later versions, clients need LetMeClickAndSend.
-  - A list, e.g. `["xaero", "xaero-legacy"]`: shows both buttons in order. An empty list `[]` shows no button.
-- Both formats require Xaero's Minimap v24.5 or later. The `"old"` format of earlier plugin versions, for Xaero's Minimap v24.4 and earlier, is no longer supported; when the plugin loads, `"new"` in the config is changed to `"xaero-legacy"` and `"old"` is removed.
+  - `"conflux"`: an aqua `[+C]`. For players without Conflux Map, clicking it only copies a line of text.
+- An empty list `[]` shows no button; a repeated value is shown once.
+- An unsupported value makes MCDR regenerate the whole config file, resetting every option to its default.
+- Both `[+X]` buttons require Xaero's Minimap v24.5 or later.
+- `[+C]` is shown only when the full id of the waypoint's dimension is a valid `namespace:path`: `prefix` plus `dimension` for a configured dimension, the dimension itself otherwise.
+- `xaero.click_event_format` of earlier plugin versions is removed: it is deleted when the plugin loads, and the buttons fall back to the default. We recommend the latest versions of the map mods, and Conflux Map where possible.
+
+### xaero
 
 **button** `dict`
 - Style of the `"xaero"` button. Default: `{"text": "[+X]", "color": "gold", "styles": []}`.
@@ -138,12 +144,8 @@ The plugin fails to load if a style is invalid. Fields left out use the default 
 
 ### conflux
 
-**enable** `bool`
-- Whether to show the `[+C]` button that adds a waypoint to Conflux Map. Default: `false`. For players without Conflux Map, clicking it only copies a line of text.
-- The button is shown only when the full id of the waypoint's dimension is a valid `namespace:path`: `prefix` plus `dimension` for a configured dimension, the dimension itself otherwise.
-
 **button** `dict`
-- Style of the button. Default: `{"text": "[+C]", "color": "aqua", "styles": []}`, fields as above.
+- Style of the `"conflux"` button. Default: `{"text": "[+C]", "color": "aqua", "styles": []}`, fields as above.
 
 ### command
 

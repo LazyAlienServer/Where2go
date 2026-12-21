@@ -5,7 +5,7 @@ from where2go.utils.waypoints.constants import FORMATTING_CODES
 from where2go.utils.waypoints.share.xaero import xaero_add_command
 from where2go.utils.waypoints.share.conflux import conflux_dimension_id, conflux_import_payload
 from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, DIMENSION_ID, parse_rcolor
-from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
+from where2go.utils.waypoints.types import XaeroButtonFormat, MapButton, WaypointData
 from typing import Union, Optional, List, Iterable, NamedTuple, Tuple
 
 
@@ -69,12 +69,12 @@ class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
     _COMMAND_PREFIXES = {"xaero": "/", "xaero-legacy": ""}
     _HOVER_KEYS = {"xaero": "xaero_modern", "xaero-legacy": "xaero_legacy"}
 
-    def __init__(self, waypoint: Waypoint, dimension: Dimension, click_event_format: ClickEventStyleValue, style: ButtonStyle):
-        click_command = self._COMMAND_PREFIXES[click_event_format] + xaero_add_command(waypoint, dimension)
+    def __init__(self, waypoint: Waypoint, dimension: Dimension, button_format: XaeroButtonFormat, style: ButtonStyle):
+        click_command = self._COMMAND_PREFIXES[button_format] + xaero_add_command(waypoint, dimension)
         hover_text = RTextList(
             rtr("waypoints.display.hover_text.xaero"),
             RText("\n"),
-            rtr(f"waypoints.display.hover_text.{self._HOVER_KEYS[click_event_format]}")
+            rtr(f"waypoints.display.hover_text.{self._HOVER_KEYS[button_format]}")
         )
         super().__init__(style.text, style.color, click_command, hover_text, styles=style.styles)
 
@@ -132,21 +132,14 @@ class RTextWaypoint(RTextList):
 
     _command_prefix: str = "!!wp"
     _dimensions: DimensionRegistry = DimensionRegistry.from_dict(DEFAULT_DIMENSIONS)
-    _xaero_buttons: List[Tuple[ClickEventStyleValue, ButtonStyle]] = []
-    _conflux_button: Optional[ButtonStyle] = None
+    _buttons: List[Tuple[MapButton, ButtonStyle]] = []
 
     @staticmethod
-    def configure(
-            command_prefix: str,
-            dimensions: DimensionRegistry,
-            xaero_buttons: List[Tuple[ClickEventStyleValue, ButtonStyle]],
-            conflux_button: Optional[ButtonStyle]
-        ):
-        '''xaero_buttons are shown in order; conflux_button is None when the Conflux Map button is disabled'''
+    def configure(command_prefix: str, dimensions: DimensionRegistry, buttons: List[Tuple[MapButton, ButtonStyle]]):
+        '''buttons are shown in order after waypoints that can have map mod buttons'''
         RTextWaypoint._command_prefix = command_prefix
         RTextWaypoint._dimensions = dimensions
-        RTextWaypoint._xaero_buttons = xaero_buttons
-        RTextWaypoint._conflux_button = conflux_button
+        RTextWaypoint._buttons = buttons
 
     def __init__(
             self,
@@ -208,10 +201,12 @@ class RTextWaypoint(RTextList):
             dimension = Dimension(prefix=namespace + ":", dimension=path)
         if dimension is None: # the map mods would add the waypoint to the player's current dimension
             return []
-        buttons: List[RTextButton] = [RTextXaeroButton(self.waypoint, dimension, click_event_format, style) for click_event_format, style in RTextWaypoint._xaero_buttons]
-        dimension_id = conflux_dimension_id(dimension)
-        if RTextWaypoint._conflux_button and dimension_id:
-            buttons.append(RTextConfluxButton(self.waypoint, dimension_id, RTextWaypoint._conflux_button))
+        buttons: List[RTextButton] = []
+        for button, style in RTextWaypoint._buttons:
+            if button != "conflux":
+                buttons.append(RTextXaeroButton(self.waypoint, dimension, button, style))
+            elif dimension_id := conflux_dimension_id(dimension):
+                buttons.append(RTextConfluxButton(self.waypoint, dimension_id, style))
         return buttons
 
     def _linked_waypoint_text(self, linked_waypoint_parameter: Union[bool, Waypoint], linked_id: str = None, has_link_button: bool = False) -> Optional[RTextList]:
