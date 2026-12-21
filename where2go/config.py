@@ -25,11 +25,11 @@ Subclasses only set the defaults, so a partially written style keeps the default
 
 class XAERO_BUTTON_STYLE(BUTTON_STYLE):
     text = "[+X]"
-    color = "yellow"
+    color = "gold"
 
 class XAERO_LEGACY_BUTTON_STYLE(BUTTON_STYLE):
     text = "[+X]"
-    color = "gold"
+    color = "yellow"
 
 class CONFLUX_BUTTON_STYLE(BUTTON_STYLE):
     text = "[+C]"

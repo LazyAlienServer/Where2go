@@ -117,16 +117,16 @@ Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. For 
 
 **click_event_format** `str`, `list`
 - Format of the button that adds a waypoint to Xaero's Minimap. Options:
-  - `"xaero"` (default): a yellow `[+X]`, for Minecraft 1.19.1 and later.
-  - `"xaero-legacy"`: a gold `[+X]`, for Minecraft 1.19 and earlier; on later versions, clients need LetMeClickAndSend.
+  - `"xaero"` (default): a gold `[+X]`, for Minecraft 1.19.1 and later.
+  - `"xaero-legacy"`: a yellow `[+X]`, for Minecraft 1.19 and earlier; on later versions, clients need LetMeClickAndSend.
   - A list, e.g. `["xaero", "xaero-legacy"]`: shows both buttons in order. An empty list `[]` shows no button.
 - Both formats require Xaero's Minimap v24.5 or later. The `"old"` format of earlier plugin versions, for Xaero's Minimap v24.4 and earlier, is no longer supported; when the plugin loads, `"new"` in the config is changed to `"xaero-legacy"` and `"old"` is removed.
 
 **button** `dict`
-- Style of the `"xaero"` button. Default: `{"text": "[+X]", "color": "yellow", "styles": []}`.
+- Style of the `"xaero"` button. Default: `{"text": "[+X]", "color": "gold", "styles": []}`.
 
 **legacy_button** `dict`
-- Style of the `"xaero-legacy"` button. Default: `{"text": "[+X]", "color": "gold", "styles": []}`.
+- Style of the `"xaero-legacy"` button. Default: `{"text": "[+X]", "color": "yellow", "styles": []}`.
 
 A button style has these fields:
 

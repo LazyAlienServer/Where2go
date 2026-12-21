@@ -117,16 +117,16 @@
 
 **click_event_format** `str`, `list`
 - 添加 Xaero 坐标点的按钮格式。可选：
-  - `"xaero"`（默认）：黄色的 `[+X]`，适用于 Minecraft 1.19.1 及以上版本。
-  - `"xaero-legacy"`：金色的 `[+X]`，适用于 Minecraft 1.19 及以下版本；更高版本中，客户端需要安装 LetMeClickAndSend。
+  - `"xaero"`（默认）：金色的 `[+X]`，适用于 Minecraft 1.19.1 及以上版本。
+  - `"xaero-legacy"`：黄色的 `[+X]`，适用于 Minecraft 1.19 及以下版本；更高版本中，客户端需要安装 LetMeClickAndSend。
   - 列表格式，如 `["xaero", "xaero-legacy"]`，依次显示这两个按钮。空列表 `[]` 不显示按钮。
 - 两种格式都需要 Xaero's Minimap v24.5 及以上版本。旧版本插件中适用于 Xaero's Minimap v24.4 及以下版本的 `"old"` 格式不再支持；加载插件时，配置中的 `"new"` 会自动改为 `"xaero-legacy"`，`"old"` 会被删除。
 
 **button** `dict`
-- `"xaero"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "yellow", "styles": []}`。
+- `"xaero"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "gold", "styles": []}`。
 
 **legacy_button** `dict`
-- `"xaero-legacy"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "gold", "styles": []}`。
+- `"xaero-legacy"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "yellow", "styles": []}`。
 
 按钮样式的各项：
 
