@@ -1,7 +1,7 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextBase, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointSimple, EditStatus
 from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, ButtonStyle, add_command, dimension_text
-from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
+from where2go.utils.waypoints.waypoint import parse_color, is_valid_label, parse_xaero_share
 from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData, ClickEventStyleValue
@@ -348,7 +348,7 @@ class Proxy:
 
     @new_thread(f"{PLUGIN_ID}-on_user_info")
     def on_user_info(self, server: PluginServerInterface, info: Info):
-        waypoint = Waypoint.transform_xaero_waypoint(info.content)
+        waypoint = parse_xaero_share(info.content, self.dimensions)
         if waypoint:
             search = self.waypoint_manager.search_distance(waypoint.pos, waypoint.dimension, 0)
             if not search:

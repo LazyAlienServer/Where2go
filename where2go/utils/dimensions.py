@@ -43,6 +43,7 @@ DEFAULT_DIMENSIONS = {
 }
 
 DIMENSION_CONFIG_FILE = "dimension.json"
+DIMENSION_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9/._-]+") # a valid Minecraft resource location
 
 
 def parse_rcolor(value: str) -> RColor:

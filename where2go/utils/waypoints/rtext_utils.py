@@ -2,10 +2,10 @@ from mcdreforged.api.all import RText, RTextBase, RTextList, RColor, RAction, RT
 from where2go.utils.waypoints.waypoint import Waypoint
 from where2go.utils.display_utils import rtr
 from where2go.utils.waypoints.constants import FORMATTING_CODES
-from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, parse_rcolor
+from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, DIMENSION_ID, parse_rcolor
 from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
 from typing import Union, Optional, List, Iterable, NamedTuple, Tuple
-import base64, re
+import base64
 
 
 NETHER_SCALE = 8
@@ -110,13 +110,12 @@ class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
 
 
 CONFLUX_IMPORT_PREFIX = "confluxmap:waypoint-import:v1:"
-_CONFLUX_DIMENSION_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9/._-]+")
 
 
 def conflux_dimension_id(dimension: Dimension) -> Optional[str]:
     '''The full dimension id if Conflux Map accepts it'''
     dimension_id = dimension.prefix + dimension.dimension
-    return dimension_id if _CONFLUX_DIMENSION_ID.fullmatch(dimension_id) else None
+    return dimension_id if DIMENSION_ID.fullmatch(dimension_id) else None
 
 
 def conflux_import_payload(waypoint: Waypoint, dimension_id: str) -> str:
