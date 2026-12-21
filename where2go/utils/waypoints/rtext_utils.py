@@ -1,11 +1,12 @@
 from mcdreforged.api.all import RText, RTextBase, RTextList, RColor, RAction, RTextTranslation, RStyle
 from where2go.utils.waypoints.waypoint import Waypoint
 from where2go.utils.display_utils import rtr
-from where2go.utils.waypoints.constants import FORMATTING_CODES, XAERO_COLON
-from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, DIMENSION_ID, parse_rcolor
+from where2go.utils.waypoints.constants import FORMATTING_CODES
+from where2go.utils.waypoints.share.xaero import xaero_add_command
+from where2go.utils.waypoints.share.conflux import conflux_dimension_id, conflux_import_payload
+from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, parse_rcolor
 from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
 from typing import Union, Optional, List, Iterable, NamedTuple, Tuple
-import base64
 
 
 NETHER_SCALE = 8
@@ -61,37 +62,6 @@ class RTextButton(RText):
         self.c(click_action, click_command).h(hover_text)
 
 
-XAERO_NAME_LIMIT = 32 # Xaero's Minimap rejects longer names and initials, counted in UTF-16 units
-XAERO_INITIALS_LIMIT = 3
-
-
-def _truncate_utf16(text: str, limit: int) -> str:
-    units = 0
-    for index, char in enumerate(text):
-        units += 2 if ord(char) > 0xFFFF else 1
-        if units > limit:
-            return text[:index]
-    return text
-
-
-def _xaero_destination(dimension: Dimension) -> str:
-    '''Destination field of Xaero's Minimap 24.5+: vanilla dimensions by name, others by Xaero's folder name dim%<namespace>$<path>
-
-Escaped like Xaero's own shares; the "-waypoints" suffix keeps the last '-', where Xaero cuts the field, out of the name'''
-    namespace = dimension.prefix.rstrip(":")
-    key = dimension.dimension if namespace in ("", "minecraft") else f"dim%{namespace}${dimension.dimension.replace('/', '%')}"
-    return "Internal-" + key.replace("-", "^min^").replace("_", "-").replace("*", "^ast^") + "-waypoints"
-
-
-def xaero_add_command(waypoint: Waypoint, dimension: Optional[Dimension]) -> str:
-    '''xaero_waypoint_add:<...> that makes Xaero's Minimap open its add waypoint screen; without a dimension, Xaero uses the current one'''
-    x, y, z = waypoint.pos
-    name = _truncate_utf16(waypoint.name, XAERO_NAME_LIMIT).replace(":", XAERO_COLON) # Xaero checks the limits after restoring ':'
-    initials = _truncate_utf16(waypoint.title, XAERO_INITIALS_LIMIT).replace(":", XAERO_COLON)
-    command = f"xaero_waypoint_add:{name}:{initials}:{x}:{y}:{z}:{FORMATTING_CODES.index(waypoint.color)}:false:0"
-    return command + ":" + _xaero_destination(dimension) if dimension else command
-
-
 class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
 
     # Minecraft 1.19.1+ only runs click commands starting with '/', which Xaero intercepts as a client command;
@@ -107,25 +77,6 @@ class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
             rtr(f"waypoints.display.hover_text.{self._HOVER_KEYS[click_event_format]}")
         )
         super().__init__(style.text, style.color, click_command, hover_text, styles=style.styles)
-
-
-CONFLUX_IMPORT_PREFIX = "confluxmap:waypoint-import:v1:"
-
-
-def conflux_dimension_id(dimension: Dimension) -> Optional[str]:
-    '''The full dimension id if Conflux Map accepts it'''
-    dimension_id = dimension.prefix + dimension.dimension
-    return dimension_id if DIMENSION_ID.fullmatch(dimension_id) else None
-
-
-def conflux_import_payload(waypoint: Waypoint, dimension_id: str) -> str:
-    '''Conflux Map's reserved copy_to_clipboard payload: base64url("<received dimension>\\n<chat message>"), the message in Conflux's own share format
-
-Conflux intercepts the click and opens its create waypoint screen instead of copying'''
-    x, y, z = waypoint.pos
-    message = f"[Conflux Map] {waypoint.name} | {dimension_id} | X: {x}, Y: {y}, Z: {z}"
-    encoded = base64.urlsafe_b64encode(f"{dimension_id}\n{message}".encode("utf-8")).rstrip(b"=").decode("ascii")
-    return CONFLUX_IMPORT_PREFIX + encoded
 
 
 class RTextConfluxButton(RTextButton): # for importing waypoints into Conflux Map
