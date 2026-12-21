@@ -30,13 +30,12 @@ Escaped like Xaero's own shares; the "-waypoints" suffix keeps the last '-', whe
     return "Internal-" + key.replace("-", "^min^").replace("_", "-").replace("*", "^ast^") + "-waypoints"
 
 
-def xaero_add_command(waypoint: Waypoint, dimension: Optional[Dimension]) -> str:
-    '''xaero_waypoint_add:<...> that makes Xaero's Minimap open its add waypoint screen; without a dimension, Xaero uses the current one'''
+def xaero_add_command(waypoint: Waypoint, dimension: Dimension) -> str:
+    '''xaero_waypoint_add:<...> that makes Xaero's Minimap open its add waypoint screen'''
     x, y, z = waypoint.pos
     name = _truncate_utf16(waypoint.name, XAERO_NAME_LIMIT).replace(":", XAERO_COLON) # Xaero checks the limits after restoring ':'
     initials = _truncate_utf16(waypoint.title, XAERO_INITIALS_LIMIT).replace(":", XAERO_COLON)
-    command = f"xaero_waypoint_add:{name}:{initials}:{x}:{y}:{z}:{FORMATTING_CODES.index(waypoint.color)}:false:0"
-    return command + ":" + _xaero_destination(dimension) if dimension else command
+    return f"xaero_waypoint_add:{name}:{initials}:{x}:{y}:{z}:{FORMATTING_CODES.index(waypoint.color)}:false:0:{_xaero_destination(dimension)}"
 
 
 def _restore_xaero_formatting(text: str) -> str:

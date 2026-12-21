@@ -30,6 +30,8 @@ Waypoints displayed by the plugin also have quick-add buttons:
 - `[+X]`: opens a prefilled new waypoint screen in Xaero's Minimap. Requires Xaero's Minimap v24.5 or later.
 - `[+C]`: opens a prefilled new waypoint screen in [Conflux Map](https://github.com/Conflux-Union/conflux-map). Disabled by default, see [conflux](#conflux).
 
+The buttons are hidden when the waypoint's dimension is neither configured in [dimension.json](#dimensionjson) nor a full `namespace:path` dimension id (such as `twilightforest:twilight_forest`), so that the waypoint is never added to the player's current dimension.
+
 For the format and style of the buttons, see [xaero](#xaero).
 
 > [!IMPORTANT]
@@ -138,7 +140,7 @@ The plugin fails to load if a style is invalid. Fields left out use the default 
 
 **enable** `bool`
 - Whether to show the `[+C]` button that adds a waypoint to Conflux Map. Default: `false`. For players without Conflux Map, clicking it only copies a line of text.
-- The button is shown only for dimensions configured in `dimension.json`.
+- The button is shown only when the full id of the waypoint's dimension is a valid `namespace:path`: `prefix` plus `dimension` for a configured dimension, the dimension itself otherwise.
 
 **button** `dict`
 - Style of the button. Default: `{"text": "[+C]", "color": "aqua", "styles": []}`, fields as above.

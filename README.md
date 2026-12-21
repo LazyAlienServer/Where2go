@@ -30,6 +30,8 @@
 - `[+X]`：在 Xaero's Minimap 中打开预填好的新建坐标点界面，需要 Xaero's Minimap v24.5 及以上版本。
 - `[+C]`：在 [Conflux Map](https://github.com/Conflux-Union/conflux-map) 中打开预填好的新建坐标点界面，默认关闭，见配置项 [conflux](#conflux)。
 
+坐标点所在的维度既没有在 [dimension.json](#dimensionjson) 中配置，也不是 `命名空间:路径` 格式的完整维度 ID（如 `twilightforest:twilight_forest`）时，不显示这两个按钮，以免坐标点被添加到玩家当前所在的维度。
+
 按钮的格式和样式见配置项 [xaero](#xaero)。
 
 > [!IMPORTANT]
@@ -138,7 +140,7 @@
 
 **enable** `bool`
 - 是否显示添加 Conflux Map 坐标点的 `[+C]` 按钮，默认为 `false`。未安装 Conflux Map 的玩家点击后，只会复制一段文本。
-- 只有 `dimension.json` 中配置了的维度才会显示这个按钮。
+- 只有坐标点维度的完整 ID 是合法的 `命名空间:路径` 时才会显示这个按钮。已配置的维度取 `prefix` 加 `dimension`，未配置的维度取它本身。
 
 **button** `dict`
 - 按钮样式，默认为 `{"text": "[+C]", "color": "aqua", "styles": []}`，各项同上。

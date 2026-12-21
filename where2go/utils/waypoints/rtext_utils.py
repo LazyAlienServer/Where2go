@@ -4,7 +4,7 @@ from where2go.utils.display_utils import rtr
 from where2go.utils.waypoints.constants import FORMATTING_CODES
 from where2go.utils.waypoints.share.xaero import xaero_add_command
 from where2go.utils.waypoints.share.conflux import conflux_dimension_id, conflux_import_payload
-from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, parse_rcolor
+from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, DIMENSION_ID, parse_rcolor
 from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
 from typing import Union, Optional, List, Iterable, NamedTuple, Tuple
 
@@ -69,7 +69,7 @@ class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
     _COMMAND_PREFIXES = {"xaero": "/", "xaero-legacy": ""}
     _HOVER_KEYS = {"xaero": "xaero_modern", "xaero-legacy": "xaero_legacy"}
 
-    def __init__(self, waypoint: Waypoint, dimension: Optional[Dimension], click_event_format: ClickEventStyleValue, style: ButtonStyle):
+    def __init__(self, waypoint: Waypoint, dimension: Dimension, click_event_format: ClickEventStyleValue, style: ButtonStyle):
         click_command = self._COMMAND_PREFIXES[click_event_format] + xaero_add_command(waypoint, dimension)
         hover_text = RTextList(
             rtr("waypoints.display.hover_text.xaero"),
@@ -203,8 +203,13 @@ class RTextWaypoint(RTextList):
     
     def _map_buttons(self) -> List[RTextButton]:
         dimension = RTextWaypoint._dimensions.get(self.waypoint.dimension)
+        if dimension is None and DIMENSION_ID.fullmatch(self.waypoint.dimension): # unconfigured, kept as its full id
+            namespace, path = self.waypoint.dimension.split(":")
+            dimension = Dimension(prefix=namespace + ":", dimension=path)
+        if dimension is None: # the map mods would add the waypoint to the player's current dimension
+            return []
         buttons: List[RTextButton] = [RTextXaeroButton(self.waypoint, dimension, click_event_format, style) for click_event_format, style in RTextWaypoint._xaero_buttons]
-        dimension_id = conflux_dimension_id(dimension) if dimension else None
+        dimension_id = conflux_dimension_id(dimension)
         if RTextWaypoint._conflux_button and dimension_id:
             buttons.append(RTextConfluxButton(self.waypoint, dimension_id, RTextWaypoint._conflux_button))
         return buttons
