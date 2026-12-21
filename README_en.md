@@ -23,7 +23,7 @@ A powerful location plugin for MCDReforged: share waypoints, look up player posi
 
 ### Shared waypoints
 
-When a player shares a waypoint in Xaero's Minimap, the plugin **detects it automatically**. Click the `[+]` after the temporary waypoint to add it.
+When a player shares a waypoint in Xaero's Minimap or Conflux Map, the plugin **detects it automatically**. Click the `[+]` after the temporary waypoint to add it.
 
 Waypoints displayed by the plugin also have quick-add buttons:
 

@@ -108,7 +108,7 @@ where2go:
         color: '§ecolor§f is a single character of §d0-9§f or §da-f§f, random if omitted'
         label: 'Quote the name or title with §d"§f if it contains spaces'
         nearby: 'If there is a waypoint nearby, you are asked first; click §7§nForce add?§f to confirm'
-        xaero: 'Waypoints shared from Xaero''s Minimap can also be added by clicking §a[+]§f in chat'
+        share: 'Waypoints shared from Xaero''s Minimap or Conflux Map can also be added by clicking §a[+]§f in chat'
       forceadd:
         args: 'Same arguments as §e{prefix} add§f'
         exist: 'A waypoint at exactly the same position still cannot be added'

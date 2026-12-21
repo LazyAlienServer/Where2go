@@ -9,7 +9,7 @@ def rtr(key, *args, **kwargs):
 
 # command -> (arguments, keys under help.detail shown by the bare command, e.g. "!!wp add")
 help_dict = {
-    "add": ("<x> <y> <z> <dimension> <name> [title] [color]", ("add.dimension", "add.title", "add.color", "add.label", "add.nearby", "add.xaero")),
+    "add": ("<x> <y> <z> <dimension> <name> [title] [color]", ("add.dimension", "add.title", "add.color", "add.label", "add.nearby", "add.share")),
     "forceadd": ("<x> <y> <z> <dimension> <name> [title] [color]", ("forceadd.args", "forceadd.exist")),
     "addhere": ("<name>", ("addhere.player", "addhere.name")),
     "edit": ("<id> <name|title|color|pos> <value>", ("edit.label", "edit.color", "edit.pos", "edit.info", "id")),

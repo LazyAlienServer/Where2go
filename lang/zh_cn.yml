@@ -121,7 +121,7 @@ where2go:
         color: '§ecolor§f 为 §d0-9§f 或 §da-f§f 中的一个字符，省略时随机'
         label: '名称或标题含空格时，用 §d"§f 括起来'
         nearby: '附近已有坐标点时会先提示，确认后点击 §7§n仍要添加§f'
-        xaero: '在 Xaero 地图中分享坐标点后，点击聊天栏中的 §a[+]§f 也能添加'
+        share: '在 Xaero 地图或 Conflux Map 中分享坐标点后，点击聊天栏中的 §a[+]§f 也能添加'
       forceadd:
         args: '参数与 §e{prefix} add§f 相同'
         exist: '坐标完全相同的坐标点仍然无法添加'
