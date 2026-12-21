@@ -45,7 +45,7 @@ DEFAULT_DIMENSIONS = {
 DIMENSION_CONFIG_FILE = "dimension.json"
 
 
-def _parse_color(value: str) -> RColor:
+def parse_rcolor(value: str) -> RColor:
     '''A Minecraft color name or "#RRGGBB"; RColor.from_mc_value alone would read values like "2" as RGB'''
     color = RColor.from_mc_value(value)
     if isinstance(color, RColorRGB) and not re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
@@ -79,7 +79,7 @@ or alias used by more than one dimension'''
             self._by_id[id] = dimension
             self._by_name[dimension.dimension] = dimension
             self._by_full_name[full_name] = dimension
-            self._colors[dimension.dimension] = (_parse_color(dimension.color.title), _parse_color(dimension.color.pos))
+            self._colors[dimension.dimension] = (parse_rcolor(dimension.color.title), parse_rcolor(dimension.color.pos))
 
     @classmethod
     def from_dict(cls, data: dict) -> "DimensionRegistry":
