@@ -33,17 +33,18 @@ class Proxy:
         prefix = self.config.command.waypoints
         self.prefix = prefix
         self._register_commands(server, prefix)
-        RTextWaypoint.configure(prefix, self.dimensions, self._xaero_button_styles())
+        RTextWaypoint.configure(prefix, self.dimensions, *self._map_button_styles())
 
 
-    def _xaero_button_styles(self) -> List[Tuple[ClickEventStyleValue, ButtonStyle]]:
-        '''Xaero buttons in the configured order; raises ValueError on an invalid style'''
+    def _map_button_styles(self) -> Tuple[List[Tuple[ClickEventStyleValue, ButtonStyle]], Optional[ButtonStyle]]:
+        '''(Xaero buttons in the configured order, the Conflux Map button or None); raises ValueError on an invalid style'''
         def parse(style: BUTTON_STYLE) -> ButtonStyle:
             return ButtonStyle.parse(style.text, style.color, style.styles)
         xaero = self.config.xaero
         formats = xaero.click_event_format if isinstance(xaero.click_event_format, list) else [xaero.click_event_format]
         styles = {"xaero": parse(xaero.button), "xaero-legacy": parse(xaero.legacy_button)}
-        return [(f, styles[f]) for f in formats]
+        conflux = self.config.conflux
+        return [(f, styles[f]) for f in formats], parse(conflux.button) if conflux.enable else None
     
 
     def _register_commands(self, server: PluginServerInterface, prefix: str):

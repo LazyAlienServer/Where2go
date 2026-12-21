@@ -9,6 +9,8 @@ where2go:
         xaero: Add Xaero Waypoint
         xaero_modern: §7(Xaero's Minimap v24.5+, Minecraft 1.19.1+)
         xaero_legacy: §7(Xaero's Minimap v24.5+, Minecraft 1.19 and below, or with LetMeClickAndSend)
+        conflux: Import into Conflux Map
+        conflux_note: §7(Requires Conflux Map; without it, clicking only copies a line of text)
         temporary: Add a temporary waypoint to sharing waypoints
         link: §bLink waypoints §eID§7:§f{id} §b⇆ §eID§7:§f{target_id}
         edit: §7Click to edit

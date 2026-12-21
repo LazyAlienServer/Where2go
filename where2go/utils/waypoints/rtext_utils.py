@@ -5,6 +5,7 @@ from where2go.utils.waypoints.constants import FORMATTING_CODES
 from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, parse_rcolor
 from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
 from typing import Union, Optional, List, Iterable, NamedTuple, Tuple
+import base64, re
 
 
 NETHER_SCALE = 8
@@ -108,6 +109,33 @@ class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
         super().__init__(style.text, style.color, click_command, hover_text, styles=style.styles)
 
 
+CONFLUX_IMPORT_PREFIX = "confluxmap:waypoint-import:v1:"
+_CONFLUX_DIMENSION_ID = re.compile(r"[a-z0-9_.-]+:[a-z0-9/._-]+")
+
+
+def conflux_dimension_id(dimension: Dimension) -> Optional[str]:
+    '''The full dimension id if Conflux Map accepts it'''
+    dimension_id = dimension.prefix + dimension.dimension
+    return dimension_id if _CONFLUX_DIMENSION_ID.fullmatch(dimension_id) else None
+
+
+def conflux_import_payload(waypoint: Waypoint, dimension_id: str) -> str:
+    '''Conflux Map's reserved copy_to_clipboard payload: base64url("<received dimension>\\n<chat message>"), the message in Conflux's own share format
+
+Conflux intercepts the click and opens its create waypoint screen instead of copying'''
+    x, y, z = waypoint.pos
+    message = f"[Conflux Map] {waypoint.name} | {dimension_id} | X: {x}, Y: {y}, Z: {z}"
+    encoded = base64.urlsafe_b64encode(f"{dimension_id}\n{message}".encode("utf-8")).rstrip(b"=").decode("ascii")
+    return CONFLUX_IMPORT_PREFIX + encoded
+
+
+class RTextConfluxButton(RTextButton): # for importing waypoints into Conflux Map
+
+    def __init__(self, waypoint: Waypoint, dimension_id: str, style: ButtonStyle):
+        hover_text = RTextList(rtr("waypoints.display.hover_text.conflux"), RText("\n"), rtr("waypoints.display.hover_text.conflux_note"))
+        super().__init__(style.text, style.color, conflux_import_payload(waypoint, dimension_id), hover_text, RAction.copy_to_clipboard, style.styles)
+
+
 class RTextTemporaryButton(RTextButton): # for adding temporary waypoints to sharing waypoints
 
     def __init__(self, waypoint: Waypoint, command_prefix: str):
@@ -155,17 +183,20 @@ class RTextWaypoint(RTextList):
     _command_prefix: str = "!!wp"
     _dimensions: DimensionRegistry = DimensionRegistry.from_dict(DEFAULT_DIMENSIONS)
     _xaero_buttons: List[Tuple[ClickEventStyleValue, ButtonStyle]] = []
+    _conflux_button: Optional[ButtonStyle] = None
 
     @staticmethod
     def configure(
             command_prefix: str,
             dimensions: DimensionRegistry,
-            xaero_buttons: List[Tuple[ClickEventStyleValue, ButtonStyle]]
+            xaero_buttons: List[Tuple[ClickEventStyleValue, ButtonStyle]],
+            conflux_button: Optional[ButtonStyle]
         ):
-        '''One Xaero button per (format, style), in order'''
+        '''xaero_buttons are shown in order; conflux_button is None when the Conflux Map button is disabled'''
         RTextWaypoint._command_prefix = command_prefix
         RTextWaypoint._dimensions = dimensions
         RTextWaypoint._xaero_buttons = xaero_buttons
+        RTextWaypoint._conflux_button = conflux_button
 
     def __init__(
             self,
@@ -222,7 +253,11 @@ class RTextWaypoint(RTextList):
     
     def _map_buttons(self) -> List[RTextButton]:
         dimension = RTextWaypoint._dimensions.get(self.waypoint.dimension)
-        return [RTextXaeroButton(self.waypoint, dimension, click_event_format, style) for click_event_format, style in RTextWaypoint._xaero_buttons]
+        buttons: List[RTextButton] = [RTextXaeroButton(self.waypoint, dimension, click_event_format, style) for click_event_format, style in RTextWaypoint._xaero_buttons]
+        dimension_id = conflux_dimension_id(dimension) if dimension else None
+        if RTextWaypoint._conflux_button and dimension_id:
+            buttons.append(RTextConfluxButton(self.waypoint, dimension_id, RTextWaypoint._conflux_button))
+        return buttons
 
     def _linked_waypoint_text(self, linked_waypoint_parameter: Union[bool, Waypoint], linked_id: str = None, has_link_button: bool = False) -> Optional[RTextList]:
         if linked_waypoint_parameter is False:

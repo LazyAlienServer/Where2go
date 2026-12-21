@@ -31,10 +31,18 @@ class XAERO_LEGACY_BUTTON_STYLE(BUTTON_STYLE):
     text = "[+X]"
     color = "gold"
 
+class CONFLUX_BUTTON_STYLE(BUTTON_STYLE):
+    text = "[+C]"
+    color = "aqua"
+
 class XAERO_CONFIG(Serializable):
     click_event_format: ClickEventFormat = "xaero"
     button: XAERO_BUTTON_STYLE = XAERO_BUTTON_STYLE()
     legacy_button: XAERO_LEGACY_BUTTON_STYLE = XAERO_LEGACY_BUTTON_STYLE()
+
+class CONFLUX_CONFIG(Serializable):
+    enable: bool = False
+    button: CONFLUX_BUTTON_STYLE = CONFLUX_BUTTON_STYLE()
 
 class DISTANCE_CONFIG(Serializable):
     nearby: int = 100
@@ -42,6 +50,7 @@ class DISTANCE_CONFIG(Serializable):
 
 class CONFIG(Serializable):
     xaero: XAERO_CONFIG = XAERO_CONFIG()
+    conflux: CONFLUX_CONFIG = CONFLUX_CONFIG()
     command: COMMAND_CONFIG = COMMAND_CONFIG()
     distance: DISTANCE_CONFIG = DISTANCE_CONFIG()
     player_api: PLAYER_API_CONFIG = PLAYER_API_CONFIG()

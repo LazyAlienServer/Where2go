@@ -28,6 +28,7 @@ When a player shares a waypoint in Xaero's Minimap, the plugin **detects it auto
 Waypoints displayed by the plugin also have quick-add buttons:
 
 - `[+X]`: opens a prefilled new waypoint screen in Xaero's Minimap. Requires Xaero's Minimap v24.5 or later.
+- `[+C]`: opens a prefilled new waypoint screen in [Conflux Map](https://github.com/Conflux-Union/conflux-map). Disabled by default, see [conflux](#conflux).
 
 For the format and style of the buttons, see [xaero](#xaero).
 
@@ -133,6 +134,15 @@ A button style has these fields:
 - `styles`: a list of text styles, any of `bold`, `italic`, `underlined`, `strikethrough`, `obfuscated`.
 
 The plugin fails to load if a style is invalid. Fields left out use the default of that button.
+
+### conflux
+
+**enable** `bool`
+- Whether to show the `[+C]` button that adds a waypoint to Conflux Map. Default: `false`. For players without Conflux Map, clicking it only copies a line of text.
+- The button is shown only for dimensions configured in `dimension.json`.
+
+**button** `dict`
+- Style of the button. Default: `{"text": "[+C]", "color": "aqua", "styles": []}`, fields as above.
 
 ### command
 

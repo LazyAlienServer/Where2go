@@ -28,6 +28,7 @@
 插件显示的坐标点后方还有快捷添加按钮：
 
 - `[+X]`：在 Xaero's Minimap 中打开预填好的新建坐标点界面，需要 Xaero's Minimap v24.5 及以上版本。
+- `[+C]`：在 [Conflux Map](https://github.com/Conflux-Union/conflux-map) 中打开预填好的新建坐标点界面，默认关闭，见配置项 [conflux](#conflux)。
 
 按钮的格式和样式见配置项 [xaero](#xaero)。
 
@@ -133,6 +134,15 @@
 - `styles`：文本样式列表，可选 `bold`、`italic`、`underlined`、`strikethrough`、`obfuscated`。
 
 样式填写有误时，插件会加载失败。只填写其中几项时，其余项使用该按钮的默认值。
+
+### conflux
+
+**enable** `bool`
+- 是否显示添加 Conflux Map 坐标点的 `[+C]` 按钮，默认为 `false`。未安装 Conflux Map 的玩家点击后，只会复制一段文本。
+- 只有 `dimension.json` 中配置了的维度才会显示这个按钮。
+
+**button** `dict`
+- 按钮样式，默认为 `{"text": "[+C]", "color": "aqua", "styles": []}`，各项同上。
 
 ### command
 
