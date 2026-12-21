@@ -2,9 +2,9 @@ from mcdreforged.api.all import RText, RTextBase, RTextList, RColor, RAction, RT
 from where2go.utils.waypoints.waypoint import Waypoint
 from where2go.utils.display_utils import rtr
 from where2go.utils.waypoints.constants import FORMATTING_CODES
-from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS
+from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, parse_rcolor
 from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
-from typing import Union, Optional, List
+from typing import Union, Optional, List, Iterable, NamedTuple, Tuple
 
 
 NETHER_SCALE = 8
@@ -38,10 +38,25 @@ show_name appends the stored name in gray, only for dimensions that have a trans
     return RTextList(title, RText(f" ({dimension.dimension})", color=RColor.gray)) if show_name else title
 
 
+class ButtonStyle(NamedTuple):
+    text: str
+    color: RColor
+    styles: Tuple[RStyle, ...]
+
+    @classmethod
+    def parse(cls, text: str, color: str, styles: Iterable[str]) -> "ButtonStyle":
+        '''Raises ValueError on an invalid color or style name'''
+        by_name = {style.name: style for style in RStyle}
+        unknown = [name for name in styles if name not in by_name]
+        if unknown:
+            raise ValueError(f"Invalid button styles {unknown}, expected any of {list(by_name)}")
+        return cls(text, parse_rcolor(color), tuple(by_name[name] for name in styles))
+
+
 class RTextButton(RText):
 
-    def __init__(self, button_text: str, button_color: RColor, click_command: str, hover_text: RTextBase, click_action: RAction = RAction.run_command):
-        super().__init__(button_text, color=button_color)
+    def __init__(self, button_text: str, button_color: RColor, click_command: str, hover_text: RTextBase, click_action: RAction = RAction.run_command, styles: Iterable[RStyle] = ()):
+        super().__init__(button_text, color=button_color, styles=styles)
         self.c(click_action, click_command).h(hover_text)
 
 
@@ -82,16 +97,15 @@ class RTextXaeroButton(RTextButton): # for adding waypoints to Xaero's Minimap
     # older versions (or LetMeClickAndSend) send the click text as chat, which Xaero intercepts without the '/'
     _COMMAND_PREFIXES = {"xaero": "/", "xaero-legacy": ""}
     _HOVER_KEYS = {"xaero": "xaero_modern", "xaero-legacy": "xaero_legacy"}
-    _COLORS = {"xaero": RColor.yellow, "xaero-legacy": RColor.gold}
 
-    def __init__(self, waypoint: Waypoint, dimension: Optional[Dimension], click_event_format: ClickEventStyleValue):
+    def __init__(self, waypoint: Waypoint, dimension: Optional[Dimension], click_event_format: ClickEventStyleValue, style: ButtonStyle):
         click_command = self._COMMAND_PREFIXES[click_event_format] + xaero_add_command(waypoint, dimension)
         hover_text = RTextList(
             rtr("waypoints.display.hover_text.xaero"),
             RText("\n"),
             rtr(f"waypoints.display.hover_text.{self._HOVER_KEYS[click_event_format]}")
         )
-        super().__init__("[+X]", self._COLORS[click_event_format], click_command, hover_text)
+        super().__init__(style.text, style.color, click_command, hover_text, styles=style.styles)
 
 
 class RTextTemporaryButton(RTextButton): # for adding temporary waypoints to sharing waypoints
@@ -140,18 +154,18 @@ class RTextWaypoint(RTextList):
 
     _command_prefix: str = "!!wp"
     _dimensions: DimensionRegistry = DimensionRegistry.from_dict(DEFAULT_DIMENSIONS)
-    _click_event_formats: List[ClickEventStyleValue] = []
+    _xaero_buttons: List[Tuple[ClickEventStyleValue, ButtonStyle]] = []
 
     @staticmethod
     def configure(
             command_prefix: str,
             dimensions: DimensionRegistry,
-            click_event_formats: List[ClickEventStyleValue]
+            xaero_buttons: List[Tuple[ClickEventStyleValue, ButtonStyle]]
         ):
-        '''One Xaero button per format, in order'''
+        '''One Xaero button per (format, style), in order'''
         RTextWaypoint._command_prefix = command_prefix
         RTextWaypoint._dimensions = dimensions
-        RTextWaypoint._click_event_formats = click_event_formats
+        RTextWaypoint._xaero_buttons = xaero_buttons
 
     def __init__(
             self,
@@ -208,7 +222,7 @@ class RTextWaypoint(RTextList):
     
     def _map_buttons(self) -> List[RTextButton]:
         dimension = RTextWaypoint._dimensions.get(self.waypoint.dimension)
-        return [RTextXaeroButton(self.waypoint, dimension, click_event_format) for click_event_format in RTextWaypoint._click_event_formats]
+        return [RTextXaeroButton(self.waypoint, dimension, click_event_format, style) for click_event_format, style in RTextWaypoint._xaero_buttons]
 
     def _linked_waypoint_text(self, linked_waypoint_parameter: Union[bool, Waypoint], linked_id: str = None, has_link_button: bool = False) -> Optional[RTextList]:
         if linked_waypoint_parameter is False:

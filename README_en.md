@@ -29,7 +29,7 @@ Waypoints displayed by the plugin also have quick-add buttons:
 
 - `[+X]`: opens a prefilled new waypoint screen in Xaero's Minimap. Requires Xaero's Minimap v24.5 or later.
 
-For the format of the buttons, see [xaero](#xaero).
+For the format and style of the buttons, see [xaero](#xaero).
 
 > [!IMPORTANT]
 > The `[+X]` button in the `"xaero-legacy"` format only works on servers below Minecraft 1.19.1, or when clients install the [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) mod.
@@ -119,6 +119,20 @@ Send `XXX在哪` in chat to look up the waypoint `XXX` or the player `XXX`. For 
   - `"xaero-legacy"`: a gold `[+X]`, for Minecraft 1.19 and earlier; on later versions, clients need LetMeClickAndSend.
   - A list, e.g. `["xaero", "xaero-legacy"]`: shows both buttons in order. An empty list `[]` shows no button.
 - Both formats require Xaero's Minimap v24.5 or later. The `"old"` format of earlier plugin versions, for Xaero's Minimap v24.4 and earlier, is no longer supported; when the plugin loads, `"new"` in the config is changed to `"xaero-legacy"` and `"old"` is removed.
+
+**button** `dict`
+- Style of the `"xaero"` button. Default: `{"text": "[+X]", "color": "yellow", "styles": []}`.
+
+**legacy_button** `dict`
+- Style of the `"xaero-legacy"` button. Default: `{"text": "[+X]", "color": "gold", "styles": []}`.
+
+A button style has these fields:
+
+- `text`: the button text.
+- `color`: a Minecraft color name (e.g. `aqua`) or `#RRGGBB`.
+- `styles`: a list of text styles, any of `bold`, `italic`, `underlined`, `strikethrough`, `obfuscated`.
+
+The plugin fails to load if a style is invalid. Fields left out use the default of that button.
 
 ### command
 

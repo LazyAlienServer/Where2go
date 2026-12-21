@@ -1,16 +1,16 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextBase, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointSimple, EditStatus
-from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, add_command, dimension_text
+from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, ButtonStyle, add_command, dimension_text
 from where2go.utils.waypoints.waypoint import parse_color, is_valid_label
 from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
-from where2go.utils.waypoints.types import WaypointData
+from where2go.utils.waypoints.types import WaypointData, ClickEventStyleValue
 from where2go.utils.api import PlayerAPI
 from where2go.utils.display_utils import rtr, help_msg, help_dict
 from where2go.constants import PLUGIN_ID
-from where2go.config import CONFIG, migrate_config
+from where2go.config import CONFIG, BUTTON_STYLE, migrate_config
 import re
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 
 def _format_edit_value(field: str, value) -> str:
@@ -33,8 +33,17 @@ class Proxy:
         prefix = self.config.command.waypoints
         self.prefix = prefix
         self._register_commands(server, prefix)
-        click_event_format = self.config.xaero.click_event_format
-        RTextWaypoint.configure(prefix, self.dimensions, click_event_format if isinstance(click_event_format, list) else [click_event_format])
+        RTextWaypoint.configure(prefix, self.dimensions, self._xaero_button_styles())
+
+
+    def _xaero_button_styles(self) -> List[Tuple[ClickEventStyleValue, ButtonStyle]]:
+        '''Xaero buttons in the configured order; raises ValueError on an invalid style'''
+        def parse(style: BUTTON_STYLE) -> ButtonStyle:
+            return ButtonStyle.parse(style.text, style.color, style.styles)
+        xaero = self.config.xaero
+        formats = xaero.click_event_format if isinstance(xaero.click_event_format, list) else [xaero.click_event_format]
+        styles = {"xaero": parse(xaero.button), "xaero-legacy": parse(xaero.legacy_button)}
+        return [(f, styles[f]) for f in formats]
     
 
     def _register_commands(self, server: PluginServerInterface, prefix: str):

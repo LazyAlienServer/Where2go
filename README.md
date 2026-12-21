@@ -29,7 +29,7 @@
 
 - `[+X]`：在 Xaero's Minimap 中打开预填好的新建坐标点界面，需要 Xaero's Minimap v24.5 及以上版本。
 
-按钮的格式见配置项 [xaero](#xaero)。
+按钮的格式和样式见配置项 [xaero](#xaero)。
 
 > [!IMPORTANT]
 > Minecraft 1.19.1 以下的服务器，或客户端安装了 [LetMeClickAndSend](https://modrinth.com/mod/let-me-click-and-send) 模组时，才能使用 `"xaero-legacy"` 格式的 `[+X]` 按钮。
@@ -119,6 +119,20 @@
   - `"xaero-legacy"`：金色的 `[+X]`，适用于 Minecraft 1.19 及以下版本；更高版本中，客户端需要安装 LetMeClickAndSend。
   - 列表格式，如 `["xaero", "xaero-legacy"]`，依次显示这两个按钮。空列表 `[]` 不显示按钮。
 - 两种格式都需要 Xaero's Minimap v24.5 及以上版本。旧版本插件中适用于 Xaero's Minimap v24.4 及以下版本的 `"old"` 格式不再支持；加载插件时，配置中的 `"new"` 会自动改为 `"xaero-legacy"`，`"old"` 会被删除。
+
+**button** `dict`
+- `"xaero"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "yellow", "styles": []}`。
+
+**legacy_button** `dict`
+- `"xaero-legacy"` 格式按钮的样式，默认为 `{"text": "[+X]", "color": "gold", "styles": []}`。
+
+按钮样式的各项：
+
+- `text`：按钮文本。
+- `color`：Minecraft 颜色名（如 `aqua`），或 `#RRGGBB`。
+- `styles`：文本样式列表，可选 `bold`、`italic`、`underlined`、`strikethrough`、`obfuscated`。
+
+样式填写有误时，插件会加载失败。只填写其中几项时，其余项使用该按钮的默认值。
 
 ### command
 

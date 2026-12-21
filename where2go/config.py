@@ -1,3 +1,4 @@
+from typing import List
 from mcdreforged.api.all import Serializable
 from where2go.utils.waypoints.types import ClickEventFormat
 
@@ -14,8 +15,26 @@ class PLAYER_API_CONFIG(Serializable):
     player_list_sep: str = ", "
     highlight_command: str = "effect give {player} minecraft:glowing 15 0 true"
 
+class BUTTON_STYLE(Serializable):
+    '''color: a Minecraft color name or "#RRGGBB"; styles: any of bold, italic, underlined, strikethrough, obfuscated
+
+Subclasses only set the defaults, so a partially written style keeps the defaults of its own button'''
+    text: str
+    color: str
+    styles: List[str] = []
+
+class XAERO_BUTTON_STYLE(BUTTON_STYLE):
+    text = "[+X]"
+    color = "yellow"
+
+class XAERO_LEGACY_BUTTON_STYLE(BUTTON_STYLE):
+    text = "[+X]"
+    color = "gold"
+
 class XAERO_CONFIG(Serializable):
     click_event_format: ClickEventFormat = "xaero"
+    button: XAERO_BUTTON_STYLE = XAERO_BUTTON_STYLE()
+    legacy_button: XAERO_LEGACY_BUTTON_STYLE = XAERO_LEGACY_BUTTON_STYLE()
 
 class DISTANCE_CONFIG(Serializable):
     nearby: int = 100
