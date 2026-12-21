@@ -32,7 +32,6 @@ where2go:
         dimension_invalid: §c错误的维度§f
         player_only: §c此指令只能由玩家执行§f
         player_pos_unavailable: §c无法获取玩家位置§f
-        invalid_label: "§c名称和标题不能为空，且不能包含':'§f"
         invalid_color: §c颜色应为0-9或a-f中的一个字符§f
     remove: 
       success: 坐标点§c已移除
@@ -63,7 +62,6 @@ where2go:
         waypoint_notexist: §4无效的坐标点ID§f
         waypoint_exist: §c已存在坐标相同的坐标点§f
         unchanged: §7坐标点没有变化§f
-        invalid_label: "§c名称和标题不能为空，且不能包含':'§f"
         invalid_color: §c颜色应为0-9或a-f中的一个字符§f
         dimension_invalid: §c错误的维度§f
     search:
@@ -121,7 +119,7 @@ where2go:
         dimension: '§edimension§f 可以是下列维度的完整名称或别名：'
         title: '§etitle§f 省略时取名称的第一个字符'
         color: '§ecolor§f 为 §d0-9§f 或 §da-f§f 中的一个字符，省略时随机'
-        label: '名称或标题含空格时，用 §d"§f 括起来；不能包含 §d:§f'
+        label: '名称或标题含空格时，用 §d"§f 括起来'
         nearby: '附近已有坐标点时会先提示，确认后点击 §7§n仍要添加§f'
         xaero: '在 Xaero 地图中分享坐标点后，点击聊天栏中的 §a[+]§f 也能添加'
       forceadd:
@@ -129,7 +127,7 @@ where2go:
         exist: '坐标完全相同的坐标点仍然无法添加'
       addhere:
         player: '只能由玩家执行'
-        name: '§ename§f 为坐标点名称，含空格时用 §d"§f 括起来；不能包含 §d:§f'
+        name: '§ename§f 为坐标点名称，含空格时用 §d"§f 括起来'
       edit:
         label: '§dname §e<name>§f、§dtitle §e<title>§f：修改名称、标题，可以包含空格'
         color: '§dcolor §e<color>§f：修改颜色，为 §d0-9§f 或 §da-f§f 中的一个字符；省略 §ecolor§f 时显示颜色面板'

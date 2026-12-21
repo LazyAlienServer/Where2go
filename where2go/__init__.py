@@ -1,7 +1,7 @@
 from mcdreforged.api.all import PluginServerInterface, PluginCommandSource, PlayerCommandSource, CommandSource, CommandContext, Info, new_thread, SimpleCommandBuilder, Text, QuotableText, GreedyText, Integer, RText, RTextBase, RTextList, RAction, RColor, event_listener
 from where2go.utils.waypoints import WaypointManager, Waypoint, RTextWaypoint, RTextWaypointSimple, EditStatus
 from where2go.utils.waypoints.rtext_utils import RTextEditButton, RTextColorPanelButton, RTextColorPanel, ButtonStyle, add_command, dimension_text
-from where2go.utils.waypoints.waypoint import parse_color, is_valid_label, parse_xaero_share
+from where2go.utils.waypoints.waypoint import parse_color, parse_xaero_share
 from where2go.utils.dimensions import load_dimensions
 from where2go.utils.page_utils import Page
 from where2go.utils.waypoints.types import WaypointData, ClickEventStyleValue
@@ -131,9 +131,6 @@ class Proxy:
                 source.reply(rtr("command.add.fail.dimension_invalid"))
                 return
             name, title = context["waypoint_name"], context.get("waypoint_title")
-            if not is_valid_label(name) or (title is not None and not is_valid_label(title)):
-                source.reply(rtr("command.add.fail.invalid_label"))
-                return
             color = None
             if "waypoint_color" in context:
                 color = parse_color(context["waypoint_color"])
@@ -148,9 +145,6 @@ class Proxy:
             player_pos = self.api.get_player_pos(source.player)
             if not player_pos:
                 source.reply(rtr("command.add.fail.player_pos_unavailable"))
-                return
-            if not is_valid_label(context["name"]):
-                source.reply(rtr("command.add.fail.invalid_label"))
                 return
             waypoint = Waypoint(player_pos["pos"], player_pos["dimension"], context["name"])
         with self.waypoint_manager.lock:
@@ -179,9 +173,6 @@ class Proxy:
                 source.reply(rtr("command.edit.fail.dimension_invalid"))
                 return
             changes["dimension"] = dimension
-        if any(not is_valid_label(changes[field]) for field in ("name", "title") if field in changes):
-            source.reply(rtr("command.edit.fail.invalid_label"))
-            return
         if "color" in changes:
             color = parse_color(changes["color"])
             if color is None:

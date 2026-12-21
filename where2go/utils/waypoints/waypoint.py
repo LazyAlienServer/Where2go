@@ -2,7 +2,7 @@ import random, re
 from typing import Any, Union, Optional
 from typing import TypedDict
 from mcdreforged.api.all import ServerInterface
-from where2go.utils.waypoints.constants import FORMATTING_CODES
+from where2go.utils.waypoints.constants import FORMATTING_CODES, XAERO_COLON
 from where2go.utils.dimensions import DimensionRegistry, DIMENSION_ID
 
 class WaypointDict(TypedDict):
@@ -115,12 +115,7 @@ def parse_xaero_share(content: str, dimensions: DimensionRegistry) -> Optional[W
     if prefix == "xaero-waypoint": # the older xaero_waypoint prefix does not escape names
         name, title = _restore_xaero_formatting(name), _restore_xaero_formatting(title)
     # An empty color field falls back to a random color
-    return Waypoint((int(x), int(y), int(z)), dimension, name, title, int(color) if color else None)
-
-
-def is_valid_label(text: str) -> bool:
-    '''Whether text can be a waypoint name or title: non-empty, without the ':' that separates Xaero waypoint fields'''
-    return bool(text) and ":" not in text
+    return Waypoint((int(x), int(y), int(z)), dimension, name.replace(XAERO_COLON, ":"), title.replace(XAERO_COLON, ":"), int(color) if color else None)
 
 
 def parse_color(text: str) -> Optional[str]:

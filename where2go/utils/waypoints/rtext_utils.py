@@ -1,7 +1,7 @@
 from mcdreforged.api.all import RText, RTextBase, RTextList, RColor, RAction, RTextTranslation, RStyle
 from where2go.utils.waypoints.waypoint import Waypoint
 from where2go.utils.display_utils import rtr
-from where2go.utils.waypoints.constants import FORMATTING_CODES
+from where2go.utils.waypoints.constants import FORMATTING_CODES, XAERO_COLON
 from where2go.utils.dimensions import Dimension, DimensionRegistry, DEFAULT_DIMENSIONS, DIMENSION_ID, parse_rcolor
 from where2go.utils.waypoints.types import ClickEventStyleValue, WaypointData
 from typing import Union, Optional, List, Iterable, NamedTuple, Tuple
@@ -86,8 +86,8 @@ Escaped like Xaero's own shares; the "-waypoints" suffix keeps the last '-', whe
 def xaero_add_command(waypoint: Waypoint, dimension: Optional[Dimension]) -> str:
     '''xaero_waypoint_add:<...> that makes Xaero's Minimap open its add waypoint screen; without a dimension, Xaero uses the current one'''
     x, y, z = waypoint.pos
-    name = _truncate_utf16(waypoint.name, XAERO_NAME_LIMIT)
-    initials = _truncate_utf16(waypoint.title, XAERO_INITIALS_LIMIT)
+    name = _truncate_utf16(waypoint.name, XAERO_NAME_LIMIT).replace(":", XAERO_COLON) # Xaero checks the limits after restoring ':'
+    initials = _truncate_utf16(waypoint.title, XAERO_INITIALS_LIMIT).replace(":", XAERO_COLON)
     command = f"xaero_waypoint_add:{name}:{initials}:{x}:{y}:{z}:{FORMATTING_CODES.index(waypoint.color)}:false:0"
     return command + ":" + _xaero_destination(dimension) if dimension else command
 

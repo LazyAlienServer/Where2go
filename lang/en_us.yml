@@ -32,7 +32,6 @@ where2go:
         dimension_invalid: §cInvalid dimension§f
         player_only: §cThis command can only be executed by a player.§f
         player_pos_unavailable: §cFailed to get your position§f
-        invalid_label: "§cName and title must not be empty or contain ':'§f"
         invalid_color: §cColor should be a single character of 0-9 or a-f§f
     remove:
       success: Waypoint §cremoved!
@@ -63,7 +62,6 @@ where2go:
         waypoint_notexist: §4Invalid waypoint ID§f
         waypoint_exist: §cA waypoint already existed here!§f
         unchanged: §7Nothing changed§f
-        invalid_label: "§cName and title must not be empty or contain ':'§f"
         invalid_color: §cColor should be a single character of 0-9 or a-f§f
         dimension_invalid: §cInvalid dimension§f
     search:
@@ -108,7 +106,7 @@ where2go:
         dimension: '§edimension§f can be the full name or an alias of these dimensions:'
         title: '§etitle§f defaults to the first character of the name'
         color: '§ecolor§f is a single character of §d0-9§f or §da-f§f, random if omitted'
-        label: 'Quote the name or title with §d"§f if it contains spaces; it cannot contain §d:§f'
+        label: 'Quote the name or title with §d"§f if it contains spaces'
         nearby: 'If there is a waypoint nearby, you are asked first; click §7§nForce add?§f to confirm'
         xaero: 'Waypoints shared from Xaero''s Minimap can also be added by clicking §a[+]§f in chat'
       forceadd:
@@ -116,7 +114,7 @@ where2go:
         exist: 'A waypoint at exactly the same position still cannot be added'
       addhere:
         player: 'Players only'
-        name: '§ename§f is the waypoint name; quote it with §d"§f if it contains spaces; it cannot contain §d:§f'
+        name: '§ename§f is the waypoint name; quote it with §d"§f if it contains spaces'
       edit:
         label: '§dname §e<name>§f, §dtitle §e<title>§f: change the name or title, spaces allowed'
         color: '§dcolor §e<color>§f: change the color, a single character of §d0-9§f or §da-f§f; without §ecolor§f, a color panel is shown'

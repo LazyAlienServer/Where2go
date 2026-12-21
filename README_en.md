@@ -56,7 +56,6 @@ Adds your current position as a waypoint named `name`. Quote the name if it cont
 
 Notes:
 
-- Names and titles cannot contain `:`;
 - The new coordinates cannot be exactly the same as another waypoint in the same dimension;
 - Edited waypoints keep their links.
 
